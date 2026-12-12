@@ -3,16 +3,19 @@
   "basis": "EDA top ten and routing deep dive, adjudicated against cleaned bundle records using detector lookbacks. Each positive maps to an evidence ID. Other signals are negative for this snapshot.",
   "merchants": {
     "M10001": {
+      "merchant_opt_out": true,
       "positive": {"merchant_opt_out": "DAR-002621", "capacity_overload": "N-013412", "alerts_opt_out": "DAR-001999", "already_auto_topup": "DAR-001999"},
-      "note": "Full and leave it. June customer complaints have expired."
+      "note": "Leave Bright Skin & Spa alone. Tasha asked us to leave the deal sold out in July and repeated that instruction in September. June customer complaints have expired."
     },
     "M10766": {
+      "merchant_opt_out": true,
       "positive": {"merchant_opt_out": "DAR-002216", "capacity_overload": "N-014403", "alerts_opt_out": "DAR-001586"},
-      "note": "Leave it for now. Fully booked in October. A rep's resolved branch mix-up is not a broken Deal Alert link."
+      "note": "Leave Fern Hair & Beauty alone. The merchant declined a top-up in July and confirmed in October that they were fully booked. The rep resolved the branch mix-up."
     },
     "M12909": {
+      "merchant_opt_out": false,
       "positive": {},
-      "note": "February enthusiasm and recent customer praise do not establish current merchant demand."
+      "note": "Saffron Beauty Rooms Leeds is an actionable call target. There is no merchant opt-out. February enthusiasm and recent customer praise do not establish current merchant demand."
     },
     "M12118": {
       "positive": {"capacity_overload": "DAR-002445", "wants_price_call": "DAR-002445", "alerts_opt_out": "DAR-002398", "phishing_concern": "DAR-000716"},

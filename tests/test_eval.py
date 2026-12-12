@@ -10,6 +10,13 @@ from tests._support import no_network
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_confirmed_merchant_opt_outs_match_scored_signals(self):
+        labels = read(ROOT / "eval/ground_truth.json")["merchants"]
+        for mid, opted_out in {"M10001": True, "M10766": True, "M12909": False}.items():
+            with self.subTest(merchant_id=mid):
+                self.assertIs(labels[mid]["merchant_opt_out"], opted_out)
+                self.assertEqual("merchant_opt_out" in labels[mid]["positive"], opted_out)
+
     def test_micro_scores_and_mistakes(self):
         truth = {"as_of": "day", "merchants": {
             "a": {"positive": ["broken_link", "explicit_cap_request"]}, "b": {"positive": []}}}
