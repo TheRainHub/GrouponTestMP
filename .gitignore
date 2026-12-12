@@ -4,9 +4,20 @@
 !.env.example
 
 # Raw data packs & scratch analysis artifacts (keep small offline fixtures in tests/fixtures/)
-
 analize/
+*.zip
 *.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Detector run outputs / live LLM caches (may contain merchant text)
+out/
+*.llm_cache.json
 
 # Node / Web
 node_modules/
