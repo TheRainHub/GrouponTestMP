@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-11-10",
+  "basis": "EDA top ten and routing deep dive, adjudicated against cleaned bundle records using detector lookbacks. Each positive maps to an evidence ID. Other signals are negative for this snapshot.",
+  "merchants": {
+    "M10001": {
+      "positive": {"merchant_opt_out": "DAR-002621", "capacity_overload": "N-013412", "alerts_opt_out": "DAR-001999", "already_auto_topup": "DAR-001999"},
+      "note": "Full and leave it. June customer complaints have expired."
+    },
+    "M10766": {
+      "positive": {"merchant_opt_out": "DAR-002216", "capacity_overload": "N-014403", "alerts_opt_out": "DAR-001586"},
+      "note": "Leave it for now. Fully booked in October. A rep's resolved branch mix-up is not a broken Deal Alert link."
+    },
+    "M12909": {
+      "positive": {},
+      "note": "February enthusiasm and recent customer praise do not establish current merchant demand."
+    },
+    "M12118": {
+      "positive": {"capacity_overload": "DAR-002445", "wants_price_call": "DAR-002445", "alerts_opt_out": "DAR-002398", "phishing_concern": "DAR-000716"},
+      "note": "Requests a conversation about terms before considering 50. No permission to raise."
+    },
+    "M12300": {
+      "positive": {},
+      "note": "Price request DAR-000386 is from October 2025. DAR-002664 confirms the link worked. A rep speculated about auto top-up."
+    },
+    "M12870": {
+      "positive": {"positive_volume": "DAR-002425"},
+      "note": "Explicitly asks for more despite being busy. The concrete request for 75 in DAR-002262 is older than 45 days."
+    },
+    "M11287": {
+      "positive": {},
+      "note": "February request for 25 in DAR-001423 has expired. August note reports an increase already made."
+    },
+    "M11424": {
+      "positive": {"merchant_opt_out": "DAR-000735", "customer_capacity_pain": "RF-004306", "alerts_opt_out": "DAR-000828", "already_auto_topup": "DAR-000828"},
+      "note": "Direct no-call request. Recent capacity evidence comes from customers."
+    },
+    "M12414": {
+      "positive": {"merchant_opt_out": "DAR-002053", "customer_capacity_pain": "RV-008429", "alerts_opt_out": "DAR-001464"},
+      "note": "Leave it. No slots before expiry. Older merchant capacity statements have expired."
+    },
+    "M10787": {
+      "positive": {"merchant_opt_out": "DAR-000947", "capacity_overload": "N-012796", "customer_capacity_pain": "RF-004006", "positive_volume": "N-014549"},
+      "note": "Seasonal interest in more volume does not override the no-call reply. The planned 25 is a rep note."
+    }
+  }
+}
