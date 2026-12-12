@@ -96,14 +96,49 @@ class AppTests(unittest.TestCase):
         api = self.request("GET", "/api/soldouts")[1]
         self.assertEqual(embedded["as_of"], api["as_of"])
         self.assertEqual(len(embedded["cards"]), len(api["cards"]))
-        for card, original in zip(embedded["cards"], api["cards"]):
+        ranked = sorted(api["cards"], key=lambda c: -c["expected_net_gbp"])
+        for card, original in zip(embedded["cards"], ranked):
             for key in ("merchant_id", "merchant_name", "deal_name", "rep_name", "action",
-                        "expected_net_gbp", "evidence", "truncated", "warnings", "mark"):
+                        "evidence", "truncated", "warnings", "mark"):
                 self.assertEqual(card[key], original[key])
         for internal in ('class="math"', "£ math", "Rep time", "Refund risk", "Band ",
                          "rep_time_cost_gbp", "expected_late_refund_risk_gbp", "expected_gross_gp_gbp",
-                         "size_band"):
+                         "size_band", "expected_net_gbp", "Highest net first", "£3.84", "£6.54"):
             self.assertNotIn(internal, page)
+        self.client.mark.assert_not_called()
+
+    def test_book_includes_reviewed_follow_ups_and_respects_opt_outs(self):
+        status, page = self.request("GET", "/?scope=book")
+        self.assertEqual(status, 200)
+        embedded = json.loads(page.split('id="snapshot">', 1)[1].split("</script>", 1)[0])
+        status, book = self.request("GET", "/api/soldouts?scope=book")
+        self.assertEqual(status, 200)
+        self.assertEqual(book["cards"], embedded["book"])
+        self.assertEqual(len(book["cards"]), 26)
+        bundle = read(ROOT / "data/today_and_eval_bundle.json")
+        self.assertCountEqual([c["merchant_id"] for c in book["cards"]],
+                              [m["merchant_id"] for m in bundle["merchants"]])
+        renee = {c["merchant_id"]: c for c in book["cards"] if c["rep_name"] == "Renee Walsh"}
+        self.assertEqual({mid: c["action"] for mid, c in renee.items()}, {
+            "M12909": "FOLLOW_UP", "M10444": "FOLLOW_UP",
+            "M10001": "SKIP_DNC_OR_OPTOUT", "M10766": "SKIP_DNC_OR_OPTOUT"})
+        self.assertIn("Tasha", renee["M10001"]["guidance"])
+        self.assertEqual(renee["M10444"]["evidence"][0]["text"], "Sophie will have a think over the weekend")
+        self.assertEqual([c["action"] for c in embedded["cards"] if c["rep_name"] == "Renee Walsh"],
+                         ["SKIP_LOW_EV"])
+        self.client.mark.assert_not_called()
+
+    def test_book_outcomes_persist_across_scopes_without_expanding_today(self):
+        self.desk.client = None
+        for mid in ("M12909", "M10444"):
+            data = dict(scope="book", merchant_id=mid, outcome="called_no_change")
+            self.assertEqual(self.request("POST", "/api/marks", data)[0], 200)
+        self.desk = Desk(None, self.path)
+        today = self.request("GET", "/api/soldouts")[1]["cards"]
+        book = self.request("GET", "/api/soldouts?scope=book")[1]["cards"]
+        self.assertEqual(len(today), 18)
+        self.assertEqual({c["merchant_id"] for c in today if c["mark"]}, {"M10444"})
+        self.assertEqual({c["merchant_id"] for c in book if c["mark"]}, {"M10444", "M12909"})
         self.client.mark.assert_not_called()
 
     def test_missing_corrupt_or_partial_llm_file_falls_back(self):

@@ -32,7 +32,7 @@ Open the [rep desk](http://127.0.0.1:8000). To keep even manual outcomes local, 
 - **Persistent opt-outs** — Keep Tasha at Bright Skin & Spa (`M10001`) and Fern Hair & Beauty (`M10766`) off the weekly call list. A new sell-out does not reopen either request.
 - **Warm follow-ups** — Call Saffron Beauty Rooms Leeds (`M12909`) to check current interest. At The Aster Nail Studio (`M10444`), ask Sophie what she decided about the top-up. The 8 December 2025 rep note (`N-008570`) reads “Sophie will have a think over the weekend”. Neither merchant opted out.
 
-[Ground truth](eval/ground_truth.json) records these decisions with `should_call` and `merchant_opt_out`. Aster appears under `field_reviews` because it falls outside the ten-merchant benchmark. The desk still ranks deals by estimated return. Check agreed follow-ups even when a deal appears under **No Call Needed**. These notes leave automatic routing unchanged.
+**Today** shows 18 sold-out deals ranked on the server. [Full Book](http://127.0.0.1:8000/?scope=book) shows all 26 merchants once each and applies the [reviewed follow-ups and opt-outs](eval/ground_truth.json). Select Renee Walsh to see both warm follow-ups and both opt-outs. Aster moves from **No Call Needed** in Today to **Needs Action** in Full Book. Outcomes are shared across views. Automatic routing stays unchanged.
 
 ## Architecture and safeguards
 

@@ -1,18 +1,23 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
-const {cards, as_of} = JSON.parse($("#snapshot").textContent);
+const {cards, book, as_of} = JSON.parse($("#snapshot").textContent);
+const queues = {today: cards, book};
+let scope = new URLSearchParams(location.search).get("scope") === "book" ? "book" : "today";
+let rep = "";
 const reps = $("#reps"), dialog = $("dialog"), form = $("form");
 const submit = $("button[type=submit]");
 const actions = {
-  CALL: ["Call Now", "phone", "call"],
+  CALL: ["Priority Call", "phone", "call"],
+  FOLLOW_UP: ["Warm Follow-Up", "phone", "call"],
   CALL_PRICE_CHECK: ["Price Check Call", "phone", "call"],
   FULFIL_CAP_REQUEST: ["Send to Ops (Cap Request)", "send", "ops"],
   HOLD_OVERLOADED: ["Hold — Overloaded", "pause", "hold"],
   SKIP_ALREADY_RESTOCKED: ["Already Restocked", "skip", "skip"],
   SKIP_AUTO_REPLENISH: ["Auto-Replenish Active", "skip", "skip"],
   SKIP_DNC_OR_OPTOUT: ["Do Not Contact", "skip", "skip"],
-  SKIP_LOW_EV: ["Low Expected Value", "skip", "skip"]
+  SKIP_LOW_EV: ["Lower Priority", "skip", "skip"],
+  SKIP_NO_ACTION: ["No Call Needed", "skip", "skip"]
 };
 const outcomes = {
   called_raised: "Called — Cap Raised",
@@ -22,8 +27,6 @@ const outcomes = {
   ops_fulfilment: "Sent to Ops"
 };
 const sources = {rep_notes: "Rep note", reviews: "Review", refunds: "Refund", deal_alert_replies: "Deal Alert reply"};
-const currency = new Intl.NumberFormat("en-GB", {style: "currency", currency: "GBP"});
-const net = value => (value > 0 ? "+" : "") + currency.format(value);
 const day = value => new Date(value + "T00:00:00").toLocaleDateString("en-GB",
   {day: "numeric", month: "short", year: "numeric"});
 let work = [], selected, busy = false, timer;
@@ -37,11 +40,13 @@ function append(parent, tag, text, cls = "") {
 }
 
 function takeaway(c) {
+  if (c.guidance) return c.guidance;
   switch (c.action) {
     case "CALL":
       if (c.warnings.some(w => w.includes("check capacity"))) return "Check capacity before raising the cap.";
       if (c.evidence.some(q => q.historical)) return "Confirm the earlier top-up request is still valid.";
       return "Ask if the merchant wants a top-up.";
+    case "FOLLOW_UP": return "Check whether the merchant still wants a top-up.";
     case "CALL_PRICE_CHECK": return "Discuss pricing before raising the cap.";
     case "FULFIL_CAP_REQUEST": return "Route the requested cap change to Ops.";
     case "HOLD_OVERLOADED": return "Keep the cap in place until capacity improves.";
@@ -49,6 +54,7 @@ function takeaway(c) {
     case "SKIP_AUTO_REPLENISH": return "A scheduled top-up will restock this deal.";
     case "SKIP_DNC_OR_OPTOUT": return "Leave this deal sold out. Do not call.";
     case "SKIP_LOW_EV": return "Prioritise other calls unless a follow-up is due.";
+    case "SKIP_NO_ACTION": return "No current request to follow up.";
   }
 }
 
@@ -81,7 +87,6 @@ function card(c) {
   article.className = type;
   el(".badge use").setAttribute("href", "#" + icon);
   el(".badge span").textContent = label;
-  el(".net").textContent = type === "skip" ? "Skip" : net(c.expected_net_gbp) + " net";
   el("h3").textContent = c.merchant_name;
   el(".deal").textContent = c.deal_name;
   el(".rep").textContent = c.rep_name;
@@ -92,29 +97,45 @@ function card(c) {
   return article;
 }
 
-const articles = new Map(cards.map(c => [c, card(c)]));
+const articles = new Map([...cards, ...book].map(c => [c, card(c)]));
 
 function updateSummary() {
   const remaining = work.filter(c => !c.mark);
-  const callsOnly = remaining.every(c => c.action === "CALL" || c.action === "CALL_PRICE_CHECK");
   const count = remaining.length;
-  const total = remaining.reduce((sum, c) => sum + c.expected_net_gbp, 0);
-  $("#summary span").textContent = count + (callsOnly ? " Call" : " Action") +
-    (count === 1 ? "" : "s") + " · " + net(total) + " est.";
+  const calls = remaining.every(c => actions[c.action][2] === "call");
+  const noun = remaining.every(c => c.action === "FOLLOW_UP") ? "follow-up" : calls ? "call" : "action";
+  $("#summary use").setAttribute("href", count && calls ? "#phone" : "#check");
+  $("#summary span").textContent = count ? count + " " + noun + (count === 1 ? "" : "s") + " left"
+    : work.length ? "All logged" : "No calls due";
 }
 
-function render(rep) {
-  const current = cards.filter(c => !rep || c.rep_name === rep);
+function render() {
+  const queue = queues[scope];
+  const names = new Set(queue.map(c => c.rep_name));
+  if (!names.has(rep)) rep = "";
+  for (const button of $("#scope").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.scope === scope));
+  }
+  for (const chip of reps.children) {
+    chip.hidden = !!chip.value && !names.has(chip.value);
+    chip.setAttribute("aria-pressed", String(chip.value === rep));
+  }
+  reps.firstElementChild.textContent = "All (" + queue.length + ")";
+  reps.querySelector('[aria-pressed="true"]').scrollIntoView({block: "nearest", inline: "nearest"});
+  showArrows();
+  const current = queue.filter(c => !rep || c.rep_name === rep);
   const skipped = current.filter(c => c.action.startsWith("SKIP_"));
-  work = current.filter(c => !c.action.startsWith("SKIP_"))
-    .sort((a, b) => b.expected_net_gbp - a.expected_net_gbp);
+  work = current.filter(c => !c.action.startsWith("SKIP_"));
   updateSummary();
+  const unit = scope === "book" ? "merchant" : "deal";
+  $("#count").textContent = work.length + " of " + current.length + " " + unit + (current.length === 1 ? "" : "s");
   $("#work").hidden = !work.length;
   $("#work .list").replaceChildren(...work.map(c => articles.get(c)));
   $("#skips").hidden = !skipped.length;
-  $("#skips").open = !work.length;
+  $("#skips").open = !work.length || (scope === "book" && !!rep);
   $("#skips summary span").textContent = "No Call Needed (" + skipped.length + ")";
   $("#skips .list").replaceChildren(...skipped.map(c => articles.get(c)));
+  window.scrollTo(0, 0);
 }
 
 function showArrows() {
@@ -122,24 +143,33 @@ function showArrows() {
   $(".next").hidden = reps.scrollLeft + reps.clientWidth >= reps.scrollWidth - 1;
 }
 
-const names = new Set(["Renee Walsh", "Marcus Bell", ...cards.map(c => c.rep_name).sort()]);
+for (const button of $("#scope").children) {
+  const key = button.dataset.scope;
+  button.querySelector("span").textContent += " (" + queues[key].length + ")";
+  button.onclick = () => {
+    scope = key;
+    const url = new URL(location.href);
+    if (scope === "book") url.searchParams.set("scope", scope);
+    else url.searchParams.delete("scope");
+    history.replaceState(null, "", url);
+    render();
+  };
+}
+const names = new Set(["Renee Walsh", "Marcus Bell", ...book.map(c => c.rep_name).sort()]);
 for (const name of ["", ...names]) {
-  const chip = append(reps, "button", name || "All (" + cards.length + ")");
-  chip.setAttribute("aria-pressed", String(!name));
+  const chip = append(reps, "button", name);
+  chip.value = name;
   chip.onclick = () => {
-    for (const button of reps.children) button.setAttribute("aria-pressed", String(button === chip));
-    chip.scrollIntoView({block: "nearest", inline: "nearest"});
-    window.scrollTo(0, 0);
-    render(name);
+    rep = name;
+    render();
   };
 }
 reps.onscroll = showArrows;
 window.addEventListener("resize", showArrows);
 $(".prev").onclick = () => reps.scrollBy({left: -reps.clientWidth * 0.7});
 $(".next").onclick = () => reps.scrollBy({left: reps.clientWidth * 0.7});
-showArrows();
 $("footer").textContent = "Saved snapshot · " + day(as_of);
-render("");
+render();
 
 for (const [code, label] of Object.entries(outcomes)) {
   const option = append($("#options"), "label", "");
@@ -188,7 +218,7 @@ handle.onpointerdown = event => {
 form.onsubmit = async event => {
   event.preventDefault();
   if (busy || !form.elements.outcome.value) return;
-  const data = {merchant_id: selected.merchant_id, note: form.elements.note.value,
+  const data = {scope, merchant_id: selected.merchant_id, note: form.elements.note.value,
     outcome: form.elements.outcome.value};
   busy = true;
   for (const control of form.elements) control.disabled = true;

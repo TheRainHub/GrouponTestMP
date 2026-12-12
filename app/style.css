@@ -14,7 +14,7 @@
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 126px;
+  scroll-padding-top: calc(178px + env(safe-area-inset-top));
 }
 * { box-sizing: border-box }
 body, h1, h2, h3, p, blockquote, fieldset { margin: 0 }
@@ -23,7 +23,7 @@ body { max-width: 520px; margin-inline: auto; overflow-wrap: anywhere }
 summary::-webkit-details-marker { display: none }
 button, input { font: inherit; color: inherit; margin: 0 }
 button, summary, #options label { cursor: pointer; touch-action: manipulation }
-button, summary, .row, .pill, .sort, .saved, .controls {
+button, summary, .row, .pill, .saved, .controls {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -85,7 +85,26 @@ header {
   background: var(--mint);
   border: 1px solid #ABEFC6;
 }
-#summary svg { stroke-width: 2.4 }
+#scope {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 14px var(--gutter) 0;
+  padding: 3px;
+  background: #E4E7EC;
+  border-radius: 24px;
+}
+#scope button {
+  min-height: 36px;
+  border-radius: 20px;
+  color: var(--secondary);
+  font-size: 13px;
+  background: transparent;
+}
+#scope button[aria-pressed=true] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #10182820;
+}
 .filters { position: relative; margin-top: 9px }
 nav {
   display: flex;
@@ -123,7 +142,7 @@ nav button[aria-pressed=true] { color: white; background: var(--ink); border-col
 /* Queue */
 main { padding: 0 var(--gutter) calc(24px + env(safe-area-inset-bottom)) }
 .section-heading { margin: 20px 2px 12px }
-.sort, footer { font-size: 12px; color: var(--secondary); font-weight: 500 }
+#count, footer { font-size: 12px; color: var(--secondary); font-weight: 500 }
 footer { margin-top: 20px; text-align: center }
 .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
 article, #skips > summary {
@@ -142,11 +161,11 @@ article { --accent: var(--green); --tint: var(--mint) }
 .hold { --accent: var(--amber); --tint: var(--cream) }
 .skip { --accent: var(--secondary); --tint: var(--slate) }
 .badge { color: var(--accent); background: var(--tint) }
-.net { font-size: 15px; color: var(--accent); text-align: right; letter-spacing: -.02em }
 h3 { font-size: 17px; font-weight: 650; margin: 12px 0 2px }
-.byline { align-items: baseline; font-size: 13px; color: var(--secondary) }
-.rep { flex-shrink: 0; max-width: 42%; font-size: 12px; text-align: right }
+.rep { max-width: 42%; font-size: 12px; text-align: right; color: var(--secondary) }
 .deal {
+  font-size: 13px;
+  color: var(--secondary);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

@@ -84,3 +84,62 @@ def load_cards(root=ROOT):
         except (OSError, ValueError, KeyError, TypeError, AttributeError, LLMError):
             if mode == "offline":
                 raise
+
+
+def rep_queues(today, root=ROOT):
+    """Keep deal ranking on the server. Full Book has one entry per merchant."""
+    bundle = read(root / "data/today_and_eval_bundle.json")
+    snapshot = read(root / "analysis/today_soldouts_snapshot.json")
+    reviews = read(root / "eval/ground_truth.json")
+    if reviews["as_of"] != today["as_of"]:
+        raise ValueError("Field reviews are from a different snapshot")
+    # These two owners appear only in the benchmark (analysis/eda_report.md, top ten).
+    owners = {"R03": "Kerry Doyle", "R09": "Nadia Osei"}
+    owners.update({row["rep_id"]: row["rep_name"] for row in snapshot["data"]})
+    labels = {**reviews["merchants"], **reviews["field_reviews"]}
+    fields = ("merchant_id", "merchant_name", "deal_name", "rep_name", "action",
+              "evidence", "truncated", "warnings")
+    deals = []
+    book = {}
+    for card in sorted(today["cards"], key=lambda c: -c["expected_net_gbp"]):
+        item = {key: card[key] for key in fields}
+        if card["action"] == "SKIP_ALREADY_RESTOCKED":
+            item["reason_short"] = card["reason_short"]
+        deals.append(item)
+        book.setdefault(item["merchant_id"], item.copy())
+
+    for merchant in bundle["merchants"]:
+        mid = merchant["merchant_id"]
+        review = labels.get(mid, {})
+        signals = review.get("positive", {})
+        # A book-only account has no current deal to score. Use reviewed evidence
+        # and category/location instead of inventing a sale or a cap.
+        if mid not in book:
+            action = "SKIP_NO_ACTION"
+            if "capacity_overload" in signals:
+                action = "HOLD_OVERLOADED"
+            elif "wants_price_call" in signals:
+                action = "CALL_PRICE_CHECK"
+            elif "positive_volume" in signals:
+                action = "FOLLOW_UP"
+            book[mid] = dict(merchant_id=mid, merchant_name=merchant["merchant_name"],
+                             rep_name=owners[merchant["merchant_rep_id"]], action=action,
+                             deal_name=merchant["category"] + " · " + merchant["city"],
+                             evidence=[], truncated=False, warnings=[])
+        item = book[mid]
+        if merchant["do_not_contact"] or review.get("merchant_opt_out") or "merchant_opt_out" in signals:
+            item["action"] = "SKIP_DNC_OR_OPTOUT"
+        elif review.get("should_call") and item["action"] in ("SKIP_LOW_EV", "SKIP_NO_ACTION"):
+            item["action"] = "FOLLOW_UP"
+        if "rep_guidance" in review and (item["action"] == "FOLLOW_UP" or review.get("merchant_opt_out")):
+            item["guidance"] = review["rep_guidance"]
+
+        rid = signals.get("merchant_opt_out") or review.get("record_id")
+        if not rid and not item["evidence"]:
+            rid = next((signals[s] for s in ("capacity_overload", "wants_price_call", "positive_volume")
+                        if s in signals), None)
+        if rid:
+            record = next(r for r in prepare_merchant(merchant).records if r.record_id == rid)
+            item["evidence"] = [dict(text=record.text, source=record.source, date=record.date,
+                                     record_id=rid, is_truncated=record.is_truncated)]
+    return {"today": deals, "book": list(book.values())}

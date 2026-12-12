@@ -8,24 +8,29 @@
       "should_call": true,
       "merchant_opt_out": false,
       "record_id": "N-008570",
+      "rep_guidance": "Ask Sophie what she decided about the top-up.",
       "quote": "Sophie will have a think over the weekend",
       "note": "Warm follow-up. Sophie left the decision open. Call to ask what she decided about the top-up."
     }
   },
   "merchants": {
     "M10001": {
+      "rep_guidance": "Tasha asked to leave it sold out. Do not call.",
       "should_call": false,
       "merchant_opt_out": true,
       "positive": {"merchant_opt_out": "DAR-002621", "capacity_overload": "N-013412", "alerts_opt_out": "DAR-001999", "already_auto_topup": "DAR-001999"},
       "note": "Renee Walsh confirms a persistent opt-out for Bright Skin & Spa. Tasha asked us to leave the deal sold out in July and repeated that instruction in September. Do not schedule weekly calls. June customer complaints have expired."
     },
     "M10766": {
+      "rep_guidance": "Keep Fern off the weekly call list.",
       "should_call": false,
       "merchant_opt_out": true,
       "positive": {"merchant_opt_out": "DAR-002216", "capacity_overload": "N-014403", "alerts_opt_out": "DAR-001586"},
       "note": "Renee Walsh confirms a persistent opt-out for Fern Hair & Beauty. Do not schedule weekly calls. The merchant declined a top-up in July and confirmed in October that they were fully booked. The rep resolved the branch mix-up."
     },
     "M12909": {
+      "record_id": "N-010026",
+      "rep_guidance": "Check whether they’d like to run the offer again.",
       "should_call": true,
       "merchant_opt_out": false,
       "positive": {},

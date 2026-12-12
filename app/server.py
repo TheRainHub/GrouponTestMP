@@ -8,29 +8,21 @@ from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from string import Template
+from urllib.parse import parse_qs, urlsplit
 
 from src.detector import _read_env_file
-from .cards import ROOT, load_cards
+from .cards import ROOT, load_cards, rep_queues
 
 ASSETS = {"/style.css": ("style.css", "text/css"), "/desk.js": ("desk.js", "text/javascript")}
 OUTCOMES = ("called_raised", "called_no_change", "skipped_auto", "hold_overloaded", "ops_fulfilment")
 HOSTS = {"127.0.0.1:8000", "localhost:8000"}
-REP_FIELDS = ("merchant_id", "merchant_name", "deal_name", "rep_name", "action",
-              "expected_net_gbp", "evidence", "truncated", "warnings", "mark")
 
 
 def render_page(snapshot, nonce):
     folder = Path(__file__).parent
     template = Template((folder / "index.html").read_text(encoding="utf-8"))
-    # Keep the full scoring breakdown in the API, out of the embedded rep page.
-    cards = []
-    for card in snapshot["cards"]:
-        item = {key: card[key] for key in REP_FIELDS}
-        if card["action"] == "SKIP_ALREADY_RESTOCKED":
-            item["reason_short"] = card["reason_short"]
-        cards.append(item)
     # Merchant text and saved notes must never end the JSON script element.
-    data = json.dumps({"as_of": snapshot["as_of"], "cards": cards}).replace("<", "\\u003c")
+    data = json.dumps(snapshot).replace("<", "\\u003c")
     return template.substitute(
         nonce=nonce, snapshot=data,
         style=(folder / "style.css").read_text(encoding="utf-8"),
@@ -62,7 +54,8 @@ class Sandbox:
 class Desk:
     def __init__(self, client=None, path=ROOT / "out/local_marks.jsonl"):
         self.data = load_cards()
-        self.ids = {c["merchant_id"] for c in self.data["cards"]}
+        self.queues = rep_queues(self.data)
+        self.ids = {scope: {c["merchant_id"] for c in cards} for scope, cards in self.queues.items()}
         self.client, self.path = client, path
         self.lock = threading.Lock()
         self.latest = {}
@@ -70,21 +63,32 @@ class Desk:
             for line in path.read_bytes().splitlines():
                 try:
                     record = json.loads(line)
-                    if record["as_of"] == self.data["as_of"] and record["merchant_id"] in self.ids:
+                    if record["as_of"] == self.data["as_of"] and record["merchant_id"] in self.ids["book"]:
                         self.latest[record["merchant_id"]] = record
                 except (KeyError, TypeError, ValueError):
                     continue
 
-    def snapshot(self):
+    def marked(self, cards):
+        return [dict(c, mark=self.latest.get(c["merchant_id"])) for c in cards]
+
+    def snapshot(self, scope="today"):
         with self.lock:
-            return dict(self.data, cards=[dict(c, mark=self.latest.get(c["merchant_id"]))
-                                         for c in self.data["cards"]])
+            if scope == "book":
+                return dict(as_of=self.data["as_of"], cards=self.marked(self.queues["book"]))
+            return dict(self.data, cards=self.marked(self.data["cards"]))
+
+    def page_snapshot(self):
+        with self.lock:
+            return dict(as_of=self.data["as_of"], cards=self.marked(self.queues["today"]),
+                        book=self.marked(self.queues["book"]))
 
     def submit(self, data):
         if not isinstance(data, dict):
             raise ValueError
         mid, outcome, note = data.get("merchant_id"), data.get("outcome"), data.get("note", "")
-        if not isinstance(mid, str) or mid not in self.ids or outcome not in OUTCOMES:
+        scope = data.get("scope", "today")
+        if (scope not in ("today", "book") or not isinstance(mid, str)
+                or mid not in self.ids[scope] or outcome not in OUTCOMES):
             raise ValueError
         if not isinstance(note, str) or len(note) > 240:
             raise ValueError
@@ -125,12 +129,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") not in HOSTS:
             return self.send_body(403, {})
-        if self.path == "/":
+        url = urlsplit(self.path)
+        if url.path == "/":
             nonce = secrets.token_urlsafe(24)
-            page = render_page(self.server.desk.snapshot(), nonce)
+            page = render_page(self.server.desk.page_snapshot(), nonce)
             return self.send_body(200, page, "text/html", nonce)
-        if self.path == "/api/soldouts":
-            return self.send_body(200, self.server.desk.snapshot())
+        if url.path == "/api/soldouts":
+            scope = parse_qs(url.query).get("scope", ["today"])[0]
+            return self.send_body(200, self.server.desk.snapshot(scope))
         if self.path in ASSETS:
             name, mime = ASSETS[self.path]
             return self.send_body(200, Path(__file__).with_name(name).read_bytes(), mime)
