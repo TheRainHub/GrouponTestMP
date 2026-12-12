@@ -1,0 +1,18 @@
+T-0004 Aster Skin Clinic Harrogate callback 2.56
+T-0007 The Linen Room callback 5.34
+T-0010 The Marigold Brow Bar callback 1.19
+T-0034 Willow Aesthetics restock 16.05
+T-0005 Bright Skin & Spa restock 7.73
+T-0014 Pure Glow Aesthetics restock 6.48
+T-0008 Fern Beauty Rooms Sheffield restock 5.97
+T-0033 Fern Beauty Rooms Sheffield restock 5.97
+T-0016 The Serene Massage Studio restock 5.61
+T-0031 Opal Brow Bar Wakefield restock 5.01
+T-0029 Lotus Hair & Beauty Leeds restock 4.96
+T-0026 The Aster Day Spa restock 4.8
+T-0002 Bloom Wellness Rooms restock 4.03
+T-0009 Fern Hair & Beauty restock 3.39
+T-0017 Fern Hair & Beauty restock 3.39
+T-0025 Honey Brow Bar restock 3.11
+T-0019 The Clover Brow Bar restock 2.97
+carried over: 16
