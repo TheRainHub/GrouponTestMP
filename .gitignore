@@ -1,0 +1,23 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# Raw data packs & scratch analysis artifacts (keep small offline fixtures in tests/fixtures/)
+
+analize/data/
+analize/routing_inspect/
+*.log
+
+# Node / Web
+node_modules/
+.next/
+dist/
+build/
+.vercel/
+
+# OS & IDEs
+.DS_Store
+.idea/
+.vscode/
+*.swp
