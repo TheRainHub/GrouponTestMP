@@ -1,0 +1,406 @@
+{
+  "_comment": "Synthetic, anonymized offline fixture (no real merchants). Covers mojibake, 500-char truncation, OOO reply, CRM replay duplicate, blank rep_id, cap request, broken link, capacity overload, opt-out, upside, price call, auto top-up, customer capacity pain, DNC, negation, stale evidence, superseded opt-out, phishing, alerts opt-out.",
+  "as_of": "2026-11-10",
+  "merchants": [
+    {
+      "merchant_id": "MT-101",
+      "merchant_name": "Sample Skin Studio",
+      "category": "Health & Beauty",
+      "size_band": "A",
+      "merchant_rep_id": "R90",
+      "do_not_contact": "0",
+      "rep_notes": [
+        {
+          "note_id": "NT-1011",
+          "rep_id": "R90",
+          "created_at": "2026-10-20 14:05:11",
+          "text": "Rang the owner after the sell-out. Sheâ€™s fully booked till January and said donâ€™t raise the cap, the team canâ€™t cope with more right now."
+        },
+        {
+          "note_id": "NT-1012",
+          "rep_id": "",
+          "created_at": "2026-10-20T14:05:11.400Z",
+          "text": "Rang the owner after the sell-out.  Sheâ€™s fully booked till January and said donâ€™t raise the cap, the team canâ€™t cope with more right now."
+        },
+        {
+          "note_id": "NT-1013",
+          "rep_id": "R90",
+          "created_at": "2026-09-15 10:30:00",
+          "text": "Popped in to see the owner on a quiet Tuesday afternoon. She says she can take plenty more bookings in the spring once the second therapist starts, and wants the deal page to show the new treatment room. We talked through the voucher terms, weekday restrictions, the photos and the parking note. She also mentioned the refurbishment schedule and asked about moving the expiry window for gift buyers, She also mentioned the refurbishment schedule and asked about moving the expiry window for gift buye"
+        },
+        {
+          "note_id": "NT-1014",
+          "rep_id": "",
+          "created_at": "2024-06-07 09:12:00",
+          "text": "Quiet in January so theyâ€™d do 2-for-1 on the facials. Cap 40, weekdays only."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-101-1",
+          "sold_out_id": "SOT-101-1",
+          "cap": 60,
+          "merchant_gp_30d": 820.0,
+          "merchant_refund_rate_90d": 0.09,
+          "has_active_auto_replenish": false,
+          "repeat_soldouts_12m": 14
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-102",
+      "merchant_name": "Sample Noodle Bar",
+      "category": "Food & Drink",
+      "size_band": "B",
+      "merchant_rep_id": "R91",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1021",
+          "received_at": "2026-11-04 08:00:00",
+          "text": "Out of office until Monday 10th. For anything urgent please email the front desk."
+        },
+        {
+          "reply_id": "DRT-1022",
+          "received_at": "2026-11-05 12:30:10",
+          "text": "Link keeps timing out on my phone, can you just make it 30 please"
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-102-1",
+          "sold_out_id": "SOT-102-1",
+          "cap": 20,
+          "merchant_gp_30d": 210.0,
+          "merchant_refund_rate_90d": 0.06,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-103",
+      "merchant_name": "Sample Clay Workshop",
+      "category": "Things to Do",
+      "size_band": "A",
+      "merchant_rep_id": "R92",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1031",
+          "received_at": "2026-10-28 16:45:00",
+          "text": "Please don't ring me about this, leave it sold out. We charge Â£45 a head now anyway."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-103-1",
+          "sold_out_id": "SOT-103-1",
+          "cap": 70,
+          "merchant_gp_30d": 640.0,
+          "merchant_refund_rate_90d": 0.05,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-104",
+      "merchant_name": "Sample Grill House",
+      "category": "Food & Drink",
+      "size_band": "A",
+      "merchant_rep_id": "R93",
+      "do_not_contact": "0",
+      "rep_notes": [
+        {
+          "note_id": "NT-1041",
+          "rep_id": "R93",
+          "created_at": "2026-09-30 11:00:00",
+          "text": "Owner wants more vouchers ASAP, says midweek is dead and they can take plenty more covers."
+        }
+      ],
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1041",
+          "received_at": "2026-11-06 09:15:00",
+          "text": "Brilliant news! Happy for you to go as high as you can, we've got loads of room midweek."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-104-1",
+          "sold_out_id": "SOT-104-1",
+          "cap": 90,
+          "merchant_gp_30d": 1500.0,
+          "merchant_refund_rate_90d": 0.07,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-105",
+      "merchant_name": "Sample Tavern",
+      "category": "Food & Drink",
+      "size_band": "A",
+      "merchant_rep_id": "R94",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1051",
+          "received_at": "2026-11-02 10:00:00",
+          "text": "Don't raise it yet please, can I speak to someone first about the price?"
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-105-1",
+          "sold_out_id": "SOT-105-1",
+          "cap": 50,
+          "merchant_gp_30d": 900.0,
+          "merchant_refund_rate_90d": 0.07,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-106",
+      "merchant_name": "Sample Nail Bar",
+      "category": "Health & Beauty",
+      "size_band": "C",
+      "merchant_rep_id": "R95",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1061",
+          "received_at": "2026-10-15 13:00:00",
+          "text": "We're on the monthly top-up already so no need to do anything, thanks!"
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-106-1",
+          "sold_out_id": "SOT-106-1",
+          "cap": 18,
+          "merchant_gp_30d": 80.0,
+          "has_active_auto_replenish": true
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-107",
+      "merchant_name": "Sample Mini Golf",
+      "category": "Things to Do",
+      "size_band": "D",
+      "merchant_rep_id": "R96",
+      "do_not_contact": "0",
+      "reviews": [
+        {
+          "review_id": "RVT-1071",
+          "created_at": "2026-10-01",
+          "rating": 5,
+          "text": "Great fun for the kids, staff were lovely."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-107-1",
+          "sold_out_id": "SOT-107-1",
+          "cap": 14,
+          "merchant_gp_30d": 25.0,
+          "merchant_refund_rate_90d": 0.05,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-108",
+      "merchant_name": "Sample Brow Lounge",
+      "category": "Health & Beauty",
+      "size_band": "B",
+      "merchant_rep_id": "R97",
+      "do_not_contact": "0",
+      "reviews": [
+        {
+          "review_id": "RVT-1081",
+          "created_at": "2026-10-12",
+          "rating": 2,
+          "text": "Couldn't get a single appointment for six weeks, then they cancelled on me."
+        }
+      ],
+      "refunds": [
+        {
+          "refund_id": "RFT-1081",
+          "created_at": "2026-10-20 10:00:00",
+          "amount_gbp": 39.0,
+          "reason_text": "No slots before the expiry date, refund pls"
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-108-1",
+          "sold_out_id": "SOT-108-1",
+          "cap": 30,
+          "merchant_gp_30d": 190.0,
+          "merchant_refund_rate_90d": 0.08,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-109",
+      "merchant_name": "Sample Escape Rooms",
+      "category": "Things to Do",
+      "size_band": "A",
+      "merchant_rep_id": "R98",
+      "do_not_contact": "1",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1091",
+          "received_at": "2026-11-03 09:00:00",
+          "text": "Yes please raise it to 40"
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-109-1",
+          "sold_out_id": "SOT-109-1",
+          "cap": 30,
+          "merchant_gp_30d": 700.0,
+          "merchant_refund_rate_90d": 0.06,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-110",
+      "merchant_name": "Sample Pizza Kitchen",
+      "category": "Food & Drink",
+      "size_band": "B",
+      "merchant_rep_id": "R99",
+      "do_not_contact": "0",
+      "rep_notes": [
+        {
+          "note_id": "NT-1101",
+          "rep_id": "R99",
+          "created_at": "2026-10-25 15:00:00",
+          "text": "Checked in. Not fully booked at all this month, steady trade."
+        }
+      ],
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1101",
+          "received_at": "2026-11-01 11:11:11",
+          "text": "No need to top it up to 40, we're fine as is for now."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-110-1",
+          "sold_out_id": "SOT-110-1",
+          "cap": 25,
+          "merchant_gp_30d": 180.0,
+          "merchant_refund_rate_90d": 0.05,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-111",
+      "merchant_name": "Sample Yoga Loft",
+      "category": "Things to Do",
+      "size_band": "C",
+      "merchant_rep_id": "R90",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1111",
+          "received_at": "2026-11-07 07:30:00",
+          "text": "Don't call, I'm teaching all day. Just make it 25 thanks"
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-111-1",
+          "sold_out_id": "SOT-111-1",
+          "cap": 16,
+          "merchant_gp_30d": 75.0,
+          "merchant_refund_rate_90d": 0.05,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-112",
+      "merchant_name": "Sample Cocktail Club",
+      "category": "Food & Drink",
+      "size_band": "A",
+      "merchant_rep_id": "R91",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1121",
+          "received_at": "2026-06-01 10:00:00",
+          "text": "Make it 60 please"
+        },
+        {
+          "reply_id": "DRT-1122",
+          "received_at": "2026-10-30 10:00:00",
+          "text": "Is this real? Looks like a scam email to me."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-112-1",
+          "sold_out_id": "SOT-112-1",
+          "cap": 40,
+          "merchant_gp_30d": 560.0,
+          "merchant_refund_rate_90d": 0.16,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-113",
+      "merchant_name": "Sample Bakery",
+      "category": "Food & Drink",
+      "size_band": "B",
+      "merchant_rep_id": "R92",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1131",
+          "received_at": "2026-08-20 09:00:00",
+          "text": "Please stop calling me."
+        },
+        {
+          "reply_id": "DRT-1132",
+          "received_at": "2026-11-08 09:00:00",
+          "text": "Ok go on then, raise it to 35."
+        }
+      ],
+      "sold_out_deals": [
+        {
+          "deal_id": "DT-113-1",
+          "sold_out_id": "SOT-113-1",
+          "cap": 24,
+          "merchant_gp_30d": 200.0,
+          "merchant_refund_rate_90d": 0.06,
+          "has_active_auto_replenish": false
+        }
+      ]
+    },
+    {
+      "merchant_id": "MT-114",
+      "merchant_name": "Sample Spa Retreat",
+      "category": "Health & Beauty",
+      "size_band": "B",
+      "merchant_rep_id": "R93",
+      "do_not_contact": "0",
+      "deal_alert_replies": [
+        {
+          "reply_id": "DRT-1141",
+          "received_at": "2026-10-10 18:00:00",
+          "text": "Could you stop sending these emails please, they come in while I'm with clients."
+        }
+      ]
+    }
+  ]
+}
