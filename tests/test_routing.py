@@ -30,6 +30,7 @@ class RoutingTests(unittest.TestCase):
 
     def test_golden_bytes_and_instant_rollback(self):
         baseline = self.cli("-m", "routing.plan", INPUT)
+        self.assertEqual(baseline, self.cli(plan.ROOT / "plan.py", INPUT))
         golden = (REPO_ROOT / "tests/fixtures/legacy_plan.txt").read_text(encoding="utf-8")
         self.assertEqual(baseline, golden.replace("\n", os.linesep).encode())
         if (LEGACY / "routing/plan.py").is_file():

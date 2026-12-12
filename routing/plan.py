@@ -5,7 +5,10 @@ import os
 import sys
 from pathlib import Path
 
-from .suppressions import load_suppressions
+if __package__:
+    from .suppressions import load_suppressions
+else:  # Preserve the legacy "python routing/plan.py <csv>" invocation.
+    from suppressions import load_suppressions
 
 ROOT = Path(__file__).resolve().parent
 
