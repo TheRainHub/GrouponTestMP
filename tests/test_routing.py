@@ -107,7 +107,12 @@ class RoutingTests(unittest.TestCase):
             self.assertFalse(plan.load_config()["suppress_soldout_tasks"])
             self.assertIn("D12006-1", plan.load_config()["suppressed_deal_ids"])
             self.assertEqual(plan.load_priors()["restock"], {"called": .51, "left_alone": .41})
-            for bad in (.41, .40, "0.61", float("nan")):
+            for bad in (.41, .40, 1.01, "0.61", float("nan")):
+                with self.subTest(called=bad), patch.dict(overrides["priors"]["restock"], called=bad):
+                    with self.assertRaises(ValueError):
+                        plan.load_priors()
+                    with self.assertRaises(ValueError):
+                        plan.build_plan(self.rows)
                 with self.assertRaises(ValueError):
                     plan.build_plan(self.rows, priors={"restock": {"called": bad}})
         with self.assertRaises(ValueError):

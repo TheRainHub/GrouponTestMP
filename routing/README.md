@@ -71,6 +71,10 @@ The planner applies settings in this order, with later values taking precedence.
 3. Merge `config/env_overrides.json` by nested key. It currently overrides only `priors.restock` (`called` 0.46, `left_alone` 0.43) and contains no `suppressed_deal_ids`. Manual deal IDs accumulate across files.
 4. For CLI runs, the process environment variable `SUPPRESS_SOLDOUT_TASKS` overrides the JSON switch. Use `true` or `1` to enable it. To roll back, set it to `false` or `0` and rerun the planner.
 
+**Even with suppression off by default (`suppress_soldout_tasks = false`)**, the planner deep-merges `config/env_overrides.json` by nested key. Overriding only `priors.restock.called` preserves `priors.restock.left_alone` from `priors.json`.
+
+`load_priors()` and `build_plan()` both raise `ValueError` immediately if either restock probability is nonnumeric or outside [0, 1], or if `called <= left_alone`. Turning suppression off does not bypass this check.
+
 ### Suppression file
 
 The checked-in CSV contains 1,536 distinct deals with active `auto_replenish` schedules on 2026-11-10. Run `routing/generate_suppressions.py` as a module from the repository root to reproduce it from `analize/data/auto_replenish_schedules.csv`.
