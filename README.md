@@ -27,11 +27,12 @@ python -m app
 
 Open the [rep desk](http://127.0.0.1:8000). To keep even manual outcomes local, start with `python -m app --offline`. Select a rep and tap **Log Outcome** or **Override / Log** for a skipped deal. Choose an outcome, add an optional note and tap **Save Outcome**. Use **Edit** to correct a saved outcome. Keep personal information out of notes.
 
-## Field review
+## Renee Walsh’s field review
 
-**The Aster Nail Studio (M10444) — warm follow-up.** Renee Walsh recommends calling Sophie to ask what she decided. The rep note from 8 December 2025 (`N-008570`) reads “Sophie will have a think over the weekend”. The desk’s low-value skip reflects the estimated return on a call. Sophie left the decision open.
+- **Persistent opt-outs** — Keep Tasha at Bright Skin & Spa (`M10001`) and Fern Hair & Beauty (`M10766`) off the weekly call list. A new sell-out does not reopen either request.
+- **Warm follow-ups** — Call Saffron Beauty Rooms Leeds (`M12909`) to check current interest. At The Aster Nail Studio (`M10444`), ask Sophie what she decided about the top-up. The 8 December 2025 rep note (`N-008570`) reads “Sophie will have a think over the weekend”. Neither merchant opted out.
 
-[Ground truth](eval/ground_truth.json) records Renee’s review under `field_reviews` with `should_call: true` and `merchant_opt_out: false`. These follow-up decisions are separate from the ten-merchant signal benchmark and leave automatic routing unchanged.
+[Ground truth](eval/ground_truth.json) records these decisions with `should_call` and `merchant_opt_out`. Aster appears under `field_reviews` because it falls outside the ten-merchant benchmark. The desk still ranks deals by estimated return. Check agreed follow-ups even when a deal appears under **No Call Needed**. These notes leave automatic routing unchanged.
 
 ## Architecture and safeguards
 

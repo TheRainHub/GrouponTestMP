@@ -15,13 +15,22 @@ from .cards import ROOT, load_cards
 ASSETS = {"/style.css": ("style.css", "text/css"), "/desk.js": ("desk.js", "text/javascript")}
 OUTCOMES = ("called_raised", "called_no_change", "skipped_auto", "hold_overloaded", "ops_fulfilment")
 HOSTS = {"127.0.0.1:8000", "localhost:8000"}
+REP_FIELDS = ("merchant_id", "merchant_name", "deal_name", "rep_name", "action",
+              "expected_net_gbp", "evidence", "truncated", "warnings", "mark")
 
 
 def render_page(snapshot, nonce):
     folder = Path(__file__).parent
     template = Template((folder / "index.html").read_text(encoding="utf-8"))
+    # Keep the full scoring breakdown in the API, out of the embedded rep page.
+    cards = []
+    for card in snapshot["cards"]:
+        item = {key: card[key] for key in REP_FIELDS}
+        if card["action"] == "SKIP_ALREADY_RESTOCKED":
+            item["reason_short"] = card["reason_short"]
+        cards.append(item)
     # Merchant text and saved notes must never end the JSON script element.
-    data = json.dumps(snapshot).replace("<", "\\u003c")
+    data = json.dumps({"as_of": snapshot["as_of"], "cards": cards}).replace("<", "\\u003c")
     return template.substitute(
         nonce=nonce, snapshot=data,
         style=(folder / "style.css").read_text(encoding="utf-8"),

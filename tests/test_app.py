@@ -92,7 +92,18 @@ class AppTests(unittest.TestCase):
         for filename in ("desk.js", "style.css"):
             self.assertIn((ROOT / "app" / filename).read_text(encoding="utf-8"), page)
         data = page.split('id="snapshot">', 1)[1].split("</script>", 1)[0]
-        self.assertEqual(json.loads(data), self.request("GET", "/api/soldouts")[1])
+        embedded = json.loads(data)
+        api = self.request("GET", "/api/soldouts")[1]
+        self.assertEqual(embedded["as_of"], api["as_of"])
+        self.assertEqual(len(embedded["cards"]), len(api["cards"]))
+        for card, original in zip(embedded["cards"], api["cards"]):
+            for key in ("merchant_id", "merchant_name", "deal_name", "rep_name", "action",
+                        "expected_net_gbp", "evidence", "truncated", "warnings", "mark"):
+                self.assertEqual(card[key], original[key])
+        for internal in ('class="math"', "£ math", "Rep time", "Refund risk", "Band ",
+                         "rep_time_cost_gbp", "expected_late_refund_risk_gbp", "expected_gross_gp_gbp",
+                         "size_band"):
+            self.assertNotIn(internal, page)
         self.client.mark.assert_not_called()
 
     def test_missing_corrupt_or_partial_llm_file_falls_back(self):

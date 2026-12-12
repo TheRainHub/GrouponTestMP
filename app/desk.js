@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
-const {cards, threshold, as_of} = JSON.parse($("#snapshot").textContent);
+const {cards, as_of} = JSON.parse($("#snapshot").textContent);
 const reps = $("#reps"), dialog = $("dialog"), form = $("form");
 const submit = $("button[type=submit]");
 const actions = {
@@ -41,14 +41,14 @@ function takeaway(c) {
     case "CALL":
       if (c.warnings.some(w => w.includes("check capacity"))) return "Check capacity before raising the cap.";
       if (c.evidence.some(q => q.historical)) return "Confirm the earlier top-up request is still valid.";
-      return "Potential gain clears the " + currency.format(threshold) + " call minimum.";
+      return "Ask if the merchant wants a top-up.";
     case "CALL_PRICE_CHECK": return "Discuss pricing before raising the cap.";
     case "FULFIL_CAP_REQUEST": return "Route the requested cap change to Ops.";
     case "HOLD_OVERLOADED": return "Keep the cap in place until capacity improves.";
     case "SKIP_ALREADY_RESTOCKED": return c.reason_short;
     case "SKIP_AUTO_REPLENISH": return "A scheduled top-up will restock this deal.";
     case "SKIP_DNC_OR_OPTOUT": return "Leave this deal sold out. Do not call.";
-    case "SKIP_LOW_EV": return "Below the " + currency.format(threshold) + " call minimum.";
+    case "SKIP_LOW_EV": return "Prioritise other calls unless a follow-up is due.";
   }
 }
 
@@ -84,22 +84,9 @@ function card(c) {
   el(".net").textContent = type === "skip" ? "Skip" : net(c.expected_net_gbp) + " net";
   el("h3").textContent = c.merchant_name;
   el(".deal").textContent = c.deal_name;
+  el(".rep").textContent = c.rep_name;
   el(".reason").textContent = takeaway(c);
   evidence(el(".quotes"), c);
-  el(".rep b").textContent = c.rep_name.split(" ").map(part => part[0]).join("").slice(0, 2);
-  el(".rep span").textContent = c.rep_name;
-
-  const minimum = currency.format(threshold);
-  if (c.action === "CALL" || c.action === "SKIP_LOW_EV") {
-    el(".breakdown p").textContent = "Current cap " + c.cap + " · Minimum net per call " + minimum;
-  } else {
-    el(".breakdown p").textContent = c.reason_short;
-  }
-  const values = [currency.format(c.expected_gross_gp_gbp), currency.format(-c.rep_time_cost_gbp || 0),
-    currency.format(-c.expected_late_refund_risk_gbp || 0), net(c.expected_net_gbp), c.size_band];
-  article.querySelectorAll("dd").forEach((dd, i) => dd.textContent = values[i]);
-  el(".breakdown small").textContent = [c.deal_id, c.category, ...c.schedule_ids].join(" · ");
-  for (const warning of c.warnings) append(el(".breakdown"), "p", warning);
   showMark(article, c);
   el(".mark").onclick = () => openSheet(c);
   return article;

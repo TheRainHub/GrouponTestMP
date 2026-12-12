@@ -9,24 +9,27 @@
       "merchant_opt_out": false,
       "record_id": "N-008570",
       "quote": "Sophie will have a think over the weekend",
-      "note": "Warm follow-up. Call Sophie to ask what she decided about the top-up."
+      "note": "Warm follow-up. Sophie left the decision open. Call to ask what she decided about the top-up."
     }
   },
   "merchants": {
     "M10001": {
+      "should_call": false,
       "merchant_opt_out": true,
       "positive": {"merchant_opt_out": "DAR-002621", "capacity_overload": "N-013412", "alerts_opt_out": "DAR-001999", "already_auto_topup": "DAR-001999"},
-      "note": "Leave Bright Skin & Spa alone. Tasha asked us to leave the deal sold out in July and repeated that instruction in September. June customer complaints have expired."
+      "note": "Renee Walsh confirms a persistent opt-out for Bright Skin & Spa. Tasha asked us to leave the deal sold out in July and repeated that instruction in September. Do not schedule weekly calls. June customer complaints have expired."
     },
     "M10766": {
+      "should_call": false,
       "merchant_opt_out": true,
       "positive": {"merchant_opt_out": "DAR-002216", "capacity_overload": "N-014403", "alerts_opt_out": "DAR-001586"},
-      "note": "Leave Fern Hair & Beauty alone. The merchant declined a top-up in July and confirmed in October that they were fully booked. The rep resolved the branch mix-up."
+      "note": "Renee Walsh confirms a persistent opt-out for Fern Hair & Beauty. Do not schedule weekly calls. The merchant declined a top-up in July and confirmed in October that they were fully booked. The rep resolved the branch mix-up."
     },
     "M12909": {
+      "should_call": true,
       "merchant_opt_out": false,
       "positive": {},
-      "note": "Saffron Beauty Rooms Leeds is an actionable call target. There is no merchant opt-out. February enthusiasm and recent customer praise do not establish current merchant demand."
+      "note": "Renee Walsh recommends a warm follow-up with Saffron Beauty Rooms Leeds. Call to check current interest. February enthusiasm and recent customer praise do not establish current merchant demand."
     },
     "M12118": {
       "positive": {"capacity_overload": "DAR-002445", "wants_price_call": "DAR-002445", "alerts_opt_out": "DAR-002398", "phishing_concern": "DAR-000716"},
