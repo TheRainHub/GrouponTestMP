@@ -42,9 +42,10 @@ seen after launch gets the same hash and goes to the holdout if it falls below 0
 
 Arms
   * treatment (80%): business as usual. Routing creates restock tasks and reps call.
-  * holdout (20%): no restock task for any sold-out at the merchant while the test runs. This
-    is a merchant-level row in routing's input/suppressions.csv (source=experiment), behind
-    suppress_soldout_tasks. Deal Alert e-mails, auto-replenish, account reviews and promised
+  * holdout (20%): no restock task for any sold-out at the merchant while the test runs.
+    Before launch, Ops must expand assigned merchants to all their eligible deal IDs on
+    each run. The review planner ignores merchant-only rows and its snapshot generator
+    covers auto-replenish only. Deal Alert e-mails, auto-replenish, account reviews and promised
     callbacks carry on in both arms. A connected restock call in the holdout is logged as
     contamination and kept in the holdout (ITT), not removed.
 
