@@ -1,0 +1,2458 @@
+{
+  "schema_version": "1.0",
+  "mode": "offline",
+  "as_of": "2026-11-10",
+  "as_of_source": "given",
+  "engine": {
+    "rules_version": "lexicon-2026-12-12",
+    "llm_model": null,
+    "llm_cache_supplied": false,
+    "lookback_days": {
+      "explicit_cap_request": 45,
+      "merchant_opt_out": 365,
+      "prefers_no_calls": 365,
+      "capacity_overload": 120,
+      "customer_capacity_pain": 120,
+      "wants_price_call": 90,
+      "broken_link": 60,
+      "positive_volume": 180,
+      "alerts_opt_out": 365,
+      "already_auto_topup": 365,
+      "phishing_concern": 365
+    }
+  },
+  "summary": {
+    "merchants": 26,
+    "decisions": 18,
+    "decisions_by_action": {
+      "CALL": 2,
+      "SKIP_AUTO_REPLENISH": 5,
+      "SKIP_DNC_OR_OPTOUT": 1,
+      "SKIP_LOW_EV": 10
+    },
+    "merchants_with_signal": {
+      "merchant_opt_out": 4,
+      "capacity_overload": 4,
+      "customer_capacity_pain": 4,
+      "wants_price_call": 0,
+      "broken_link": 0,
+      "positive_volume": 2,
+      "alerts_opt_out": 3,
+      "already_auto_topup": 5,
+      "phishing_concern": 1,
+      "prefers_no_calls": 0,
+      "explicit_cap_request": 0
+    }
+  },
+  "merchants": [
+    {
+      "merchant_id": "M11395",
+      "merchant_name": "Rye Brunch Club York",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11571",
+      "merchant_name": "Fig Grill Bradford",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 13,
+          "rows_out": 13,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 3,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 16,
+          "rows_out": 16,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 7,
+          "rows_out": 7,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10703",
+      "merchant_name": "The Skyline Pottery Studio",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 2,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10240",
+      "merchant_name": "Serene Aesthetics",
+      "signals": {
+        "merchant_opt_out": true,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "merchant_opt_out"
+      ],
+      "quotes": [
+        {
+          "signal": "merchant_opt_out",
+          "text": "Not interested in a raise, Neil was clear.",
+          "source": "rep_notes",
+          "record_id": "N-012113",
+          "date": "2026-06-13",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "merchant_opt_out",
+          "text": "Leave it alone, no chasing.",
+          "source": "rep_notes",
+          "record_id": "N-008345",
+          "date": "2025-11-27",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "merchant_opt_out",
+          "text": "Leave it sold out please.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000726",
+          "date": "2025-11-25",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 12,
+          "rows_out": 12,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 3,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 8,
+          "rows_out": 8,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 1,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 15,
+          "rows_out": 15,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 7,
+          "rows_out": 7,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11893",
+      "merchant_name": "Lantern Pizzeria Darlington",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": true,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": true,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "customer_capacity_pain",
+        "already_auto_topup"
+      ],
+      "quotes": [
+        {
+          "signal": "customer_capacity_pain",
+          "text": "No tables free before it expired.",
+          "source": "refunds",
+          "record_id": "RF-003797",
+          "date": "2026-07-22",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "Restaurant said booked up for weeks, the earliest was 6 weeks away.",
+          "source": "refunds",
+          "record_id": "RF-003797",
+          "date": "2026-07-22",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "already_auto_topup",
+          "text": "Mentioned the auto top-up wasnt something she wanted so we kept it manual.",
+          "source": "rep_notes",
+          "record_id": "N-012376",
+          "date": "2026-06-25",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 10,
+          "rows_out": 10,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 7,
+          "rows_out": 7,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10168",
+      "merchant_name": "Summit Glassblowing",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10444",
+      "merchant_name": "The Aster Nail Studio",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10658",
+      "merchant_name": "The Thyme Grill",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 3,
+          "rows_out": 3,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10048",
+      "merchant_name": "Summit Cookery School",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 1,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12820",
+      "merchant_name": "Barley Kitchen Sunderland",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11287",
+      "merchant_name": "The Foxglove Mini Golf",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [
+        "1 rep note(s) cut at 500 chars, text is partial: N-013238"
+      ],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 18,
+          "rows_out": 18,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 1,
+          "rep_id_backfilled": 5,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 9,
+          "rows_out": 9,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [
+        "N-013238"
+      ],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11822",
+      "merchant_name": "Haven Skin Clinic Brixton",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 11,
+          "rows_out": 11,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 2,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 15,
+          "rows_out": 15,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11433",
+      "merchant_name": "Golden Dumpling House Wimbledon",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [
+        "1 rep note(s) cut at 500 chars, text is partial: N-014349"
+      ],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 1,
+          "truncated": 1,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [
+        "N-014349"
+      ],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12747",
+      "merchant_name": "Golden Tapas Cheltenham",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 18,
+          "rows_out": 18,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 7,
+          "rows_out": 7,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 10,
+          "rows_out": 10,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10016",
+      "merchant_name": "Dough & Co Pizza Kitchen",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": true,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "positive_volume"
+      ],
+      "quotes": [
+        {
+          "signal": "positive_volume",
+          "text": "Keen to keep momentum going through November.",
+          "source": "rep_notes",
+          "record_id": "N-012720",
+          "date": "2026-07-16",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 9,
+          "rows_out": 9,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11084",
+      "merchant_name": "The Salt Bistro",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": true,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "positive_volume"
+      ],
+      "quotes": [
+        {
+          "signal": "positive_volume",
+          "text": "Keen to keep momentum going through December.",
+          "source": "rep_notes",
+          "record_id": "N-011933",
+          "date": "2026-06-06",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 9,
+          "rows_out": 9,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 2,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 3,
+          "rows_out": 3,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 8,
+          "rows_out": 8,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 3,
+          "rows_out": 3,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10011",
+      "merchant_name": "Clay & Cuppa",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": true,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "already_auto_topup"
+      ],
+      "quotes": [
+        {
+          "signal": "already_auto_topup",
+          "text": "Our monthly top-up is already scheduled for July, so no link-clicking requied from me.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-002633",
+          "date": "2026-09-24",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 5,
+          "rows_out": 5,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 3,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12300",
+      "merchant_name": "Ember Tavern Hackney",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": true,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "already_auto_topup"
+      ],
+      "quotes": [
+        {
+          "signal": "already_auto_topup",
+          "text": "Between you and me, I think they're probably on the auto top-up anyway, but I like to check in.",
+          "source": "rep_notes",
+          "record_id": "N-013230",
+          "date": "2026-08-11",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 13,
+          "rows_out": 13,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 1,
+          "truncated": 0,
+          "rep_id_backfilled": 5,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 2,
+          "rows_out": 2,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 14,
+          "rows_out": 14,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 9,
+          "rows_out": 9,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10001",
+      "merchant_name": "Bright Skin & Spa",
+      "signals": {
+        "merchant_opt_out": true,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": true,
+        "already_auto_topup": true,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "merchant_opt_out",
+        "alerts_opt_out",
+        "already_auto_topup"
+      ],
+      "quotes": [
+        {
+          "signal": "merchant_opt_out",
+          "text": "Please leave it as it is and don't set up any top-up.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-001657",
+          "date": "2026-04-07",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "alerts_opt_out",
+          "text": "We've got auto top-up set to 90 so I don't know why I'm being told it's sold out, but either way please stop the emails.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-001999",
+          "date": "2026-06-01",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "alerts_opt_out",
+          "text": "Could someone please stop these.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000943",
+          "date": "2025-12-23",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "already_auto_topup",
+          "text": "We've got auto top-up set to 90 so I don't know why I'm being told it's sold out, but either way please stop the emails.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-001999",
+          "date": "2026-06-01",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 12,
+          "rows_out": 12,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 2,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 9,
+          "rows_out": 9,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 38,
+          "rows_out": 38,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 44,
+          "rows_out": 44,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10766",
+      "merchant_name": "Fern Hair & Beauty",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": true,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": true,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "capacity_overload",
+        "alerts_opt_out"
+      ],
+      "quotes": [
+        {
+          "signal": "capacity_overload",
+          "text": "then txt back, fully booked, leave cap.",
+          "source": "rep_notes",
+          "record_id": "N-014403",
+          "date": "2026-10-09",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "alerts_opt_out",
+          "text": "Please stop prompting us to raise it.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-001869",
+          "date": "2026-05-11",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "alerts_opt_out",
+          "text": "can u take me off the list, ta",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-001586",
+          "date": "2026-03-22",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 13,
+          "rows_out": 13,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 2,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 8,
+          "rows_out": 8,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 11,
+          "rows_out": 11,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 1,
+          "rows_out": 1,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12909",
+      "merchant_name": "Saffron Beauty Rooms Leeds",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [],
+      "quotes": [],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 3,
+          "rows_out": 3,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 1,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 0,
+          "rows_out": 0,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12118",
+      "merchant_name": "Saffron Smokehouse Islington",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": true,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": true,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "capacity_overload",
+        "phishing_concern"
+      ],
+      "quotes": [
+        {
+          "signal": "capacity_overload",
+          "text": "We sold 35 in no time and honestly that's too many for us to cope with.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-002445",
+          "date": "2026-08-21",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "phishing_concern",
+          "text": "cant tell if this is real or spam, my bookings are all on paper so im lost.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000716",
+          "date": "2025-11-24",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [
+        "2 rep note(s) cut at 500 chars, text is partial: N-004803, N-009262"
+      ],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 14,
+          "rows_out": 14,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 2,
+          "rep_id_backfilled": 6,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 4,
+          "rows_out": 4,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 9,
+          "rows_out": 9,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 10,
+          "rows_out": 10,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [
+        "N-004803",
+        "N-009262"
+      ],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12870",
+      "merchant_name": "Thyme Grill Walthamstow",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": true,
+        "customer_capacity_pain": false,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "capacity_overload"
+      ],
+      "quotes": [
+        {
+          "signal": "capacity_overload",
+          "text": "Yess pls incrase the cap we are packed evry nite and cant keep up with the calls.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-002425",
+          "date": "2026-08-18",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [
+        "2 rep note(s) cut at 500 chars, text is partial: N-007621, N-009050"
+      ],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 11,
+          "rows_out": 11,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 1,
+          "truncated": 2,
+          "rep_id_backfilled": 2,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 5,
+          "rows_out": 5,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 12,
+          "rows_out": 12,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [
+        "N-007621",
+        "N-009050"
+      ],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M11424",
+      "merchant_name": "Harbour Paintball",
+      "signals": {
+        "merchant_opt_out": true,
+        "capacity_overload": false,
+        "customer_capacity_pain": true,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": true,
+        "already_auto_topup": true,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "merchant_opt_out",
+        "customer_capacity_pain",
+        "alerts_opt_out",
+        "already_auto_topup"
+      ],
+      "quotes": [
+        {
+          "signal": "merchant_opt_out",
+          "text": "No thanks, we'll leave it as it is.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000823",
+          "date": "2025-12-12",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "merchant_opt_out",
+          "text": "dont call",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000735",
+          "date": "2025-11-26",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "merchant fully booked, cust tried 3 times by phone + online.",
+          "source": "refunds",
+          "record_id": "RF-004306",
+          "date": "2026-09-27",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "earliest 4 wks.",
+          "source": "refunds",
+          "record_id": "RF-004306",
+          "date": "2026-09-27",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "cx - no appts avail b4 expiry (earliest = 4 wks).",
+          "source": "refunds",
+          "record_id": "RF-004180",
+          "date": "2026-09-13",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "alerts_opt_out",
+          "text": "can u take me off the list, ta",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-001282",
+          "date": "2026-02-11",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "alerts_opt_out",
+          "text": "Morning, can you stop sending these as we already have auto top-up going to 45 so there's nothing for me to do.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000828",
+          "date": "2025-12-12",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "already_auto_topup",
+          "text": "Morning, can you stop sending these as we already have auto top-up going to 45 so there's nothing for me to do.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000828",
+          "date": "2025-12-12",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 15,
+          "rows_out": 15,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 4,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 7,
+          "rows_out": 7,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 40,
+          "rows_out": 40,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 55,
+          "rows_out": 55,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M12414",
+      "merchant_name": "Willow Beauty Lounge Dundee",
+      "signals": {
+        "merchant_opt_out": false,
+        "capacity_overload": false,
+        "customer_capacity_pain": true,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "customer_capacity_pain"
+      ],
+      "quotes": [
+        {
+          "signal": "customer_capacity_pain",
+          "text": "No slots before the expiry date.",
+          "source": "reviews",
+          "record_id": "RV-008429",
+          "date": "2026-07-27",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "cust says every date full, earliest offered 6 weeks out.",
+          "source": "refunds",
+          "record_id": "RF-003819",
+          "date": "2026-07-24",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "every time i rang they said no availability, its not worth keeping if I cant use it",
+          "source": "refunds",
+          "record_id": "RF-003810",
+          "date": "2026-07-24",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 13,
+          "rows_out": 13,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 2,
+          "truncated": 0,
+          "rep_id_backfilled": 7,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 8,
+          "rows_out": 8,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 30,
+          "rows_out": 30,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 62,
+          "rows_out": 62,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [],
+      "auto_reply_ids_dropped": []
+    },
+    {
+      "merchant_id": "M10787",
+      "merchant_name": "The Honey Brow Bar",
+      "signals": {
+        "merchant_opt_out": true,
+        "capacity_overload": true,
+        "customer_capacity_pain": true,
+        "wants_price_call": false,
+        "broken_link": false,
+        "positive_volume": false,
+        "alerts_opt_out": false,
+        "already_auto_topup": false,
+        "phishing_concern": false,
+        "prefers_no_calls": false,
+        "explicit_cap_request_qty": null,
+        "explicit_cap_request_multiplier": null
+      },
+      "active_signals": [
+        "merchant_opt_out",
+        "capacity_overload",
+        "customer_capacity_pain"
+      ],
+      "quotes": [
+        {
+          "signal": "merchant_opt_out",
+          "text": "dont call",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000947",
+          "date": "2025-12-23",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "capacity_overload",
+          "text": "So the Deal Alert pinged and I rang Tunde straight away, but she told me she's fully booked and the cap is exactly what she wants!",
+          "source": "rep_notes",
+          "record_id": "N-012796",
+          "date": "2026-07-19",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "Refund per 14 day cancellation right, no slot booked",
+          "source": "refunds",
+          "record_id": "RF-003984",
+          "date": "2026-08-17",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "customer_capacity_pain",
+          "text": "It was a 8 week wait for my slot, so don't expect to just turn up.",
+          "source": "reviews",
+          "record_id": "RV-008175",
+          "date": "2026-07-13",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [
+        "1 rep note(s) cut at 500 chars, text is partial: N-004248"
+      ],
+      "extraction": {
+        "engine": "rules",
+        "rules_version": "lexicon-2026-12-12"
+      },
+      "hygiene": {
+        "rep_notes": {
+          "rows_in": 12,
+          "rows_out": 12,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 1,
+          "rep_id_backfilled": 5,
+          "auto_replies_dropped": 0
+        },
+        "deal_alert_replies": {
+          "rows_in": 6,
+          "rows_out": 6,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "reviews": {
+          "rows_in": 23,
+          "rows_out": 23,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        },
+        "refunds": {
+          "rows_in": 11,
+          "rows_out": 11,
+          "replay_duplicates_dropped": 0,
+          "mojibake_fixed": 0,
+          "truncated": 0,
+          "rep_id_backfilled": 0,
+          "auto_replies_dropped": 0
+        }
+      },
+      "truncated_note_ids": [
+        "N-004248"
+      ],
+      "auto_reply_ids_dropped": []
+    }
+  ],
+  "decisions": [
+    {
+      "deal_id": "D11571-5",
+      "sold_out_id": "SO-D1-002",
+      "merchant_id": "M11571",
+      "action": "CALL",
+      "rule": "R6_ev_call",
+      "expected_gross_gp_gbp": 7.47,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.24,
+      "expected_net_gbp": 3.84,
+      "priority_score": 1003.84,
+      "reason_short": "Band A, cap 82: est. net £3.84 (GP £7.47 - time £3.39 - refunds £0.24).",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Fig Grill Bradford"
+    },
+    {
+      "deal_id": "D11287-4",
+      "sold_out_id": "SO-D1-011",
+      "merchant_id": "M11287",
+      "action": "CALL",
+      "rule": "R6_ev_call",
+      "expected_gross_gp_gbp": 6.29,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.2,
+      "expected_net_gbp": 2.7,
+      "priority_score": 1002.7,
+      "reason_short": "Band A, cap 69: est. net £2.70 (GP £6.29 - time £3.39 - refunds £0.20).",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "The Foxglove Mini Golf"
+    },
+    {
+      "deal_id": "D10011-1",
+      "sold_out_id": "SO-D1-017",
+      "merchant_id": "M10011",
+      "action": "SKIP_AUTO_REPLENISH",
+      "rule": "R2_auto_replenish",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 0.0,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": 0.0,
+      "priority_score": 0.0,
+      "reason_short": "Auto top-up schedule active: restocks itself, no call.",
+      "supporting_quotes": [
+        {
+          "signal": "already_auto_topup",
+          "text": "Our monthly top-up is already scheduled for July, so no link-clicking requied from me.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-002633",
+          "date": "2026-09-24",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "merchant_name": "Clay & Cuppa"
+    },
+    {
+      "deal_id": "D10016-3",
+      "sold_out_id": "SO-D1-015",
+      "merchant_id": "M10016",
+      "action": "SKIP_AUTO_REPLENISH",
+      "rule": "R2_auto_replenish",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 0.0,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": 0.0,
+      "priority_score": 0.0,
+      "reason_short": "Auto top-up schedule active: restocks itself, no call.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Dough & Co Pizza Kitchen"
+    },
+    {
+      "deal_id": "D10240-3",
+      "sold_out_id": "SO-D1-004",
+      "merchant_id": "M10240",
+      "action": "SKIP_DNC_OR_OPTOUT",
+      "rule": "R1_opt_out",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 0.0,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": 0.0,
+      "priority_score": 0.0,
+      "reason_short": "Merchant opted out (2026-06-13): no call, leave sold out.",
+      "supporting_quotes": [
+        {
+          "signal": "merchant_opt_out",
+          "text": "Not interested in a raise, Neil was clear.",
+          "source": "rep_notes",
+          "record_id": "N-012113",
+          "date": "2026-06-13",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "merchant_opt_out",
+          "text": "Leave it alone, no chasing.",
+          "source": "rep_notes",
+          "record_id": "N-008345",
+          "date": "2025-11-27",
+          "is_truncated": false,
+          "origin": "rules"
+        },
+        {
+          "signal": "merchant_opt_out",
+          "text": "Leave it sold out please.",
+          "source": "deal_alert_replies",
+          "record_id": "DAR-000726",
+          "date": "2025-11-25",
+          "is_truncated": false,
+          "origin": "rules"
+        }
+      ],
+      "warnings": [],
+      "merchant_name": "Serene Aesthetics"
+    },
+    {
+      "deal_id": "D10703-1",
+      "sold_out_id": "SO-D1-003",
+      "merchant_id": "M10703",
+      "action": "SKIP_AUTO_REPLENISH",
+      "rule": "R2_auto_replenish",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 0.0,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": 0.0,
+      "priority_score": 0.0,
+      "reason_short": "Auto top-up schedule active: restocks itself, no call.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "The Skyline Pottery Studio"
+    },
+    {
+      "deal_id": "D11433-1",
+      "sold_out_id": "SO-D1-013",
+      "merchant_id": "M11433",
+      "action": "SKIP_AUTO_REPLENISH",
+      "rule": "R2_auto_replenish",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 0.0,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": 0.0,
+      "priority_score": 0.0,
+      "reason_short": "Auto top-up schedule active: restocks itself, no call.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Golden Dumpling House Wimbledon"
+    },
+    {
+      "deal_id": "D12747-3",
+      "sold_out_id": "SO-D1-014",
+      "merchant_id": "M12747",
+      "action": "SKIP_AUTO_REPLENISH",
+      "rule": "R2_auto_replenish",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 0.0,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": 0.0,
+      "priority_score": 0.0,
+      "reason_short": "Auto top-up schedule active: restocks itself, no call.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Golden Tapas Cheltenham"
+    },
+    {
+      "deal_id": "D11822-1",
+      "sold_out_id": "SO-D1-012",
+      "merchant_id": "M11822",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 3.19,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.07,
+      "expected_net_gbp": -0.27,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£0.27 < £2.00 min (GP £3.19 - time £3.39 - refunds £0.07): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Haven Skin Clinic Brixton"
+    },
+    {
+      "deal_id": "D12300-5",
+      "sold_out_id": "SO-D1-018",
+      "merchant_id": "M12300",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 2.83,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.09,
+      "expected_net_gbp": -0.65,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£0.65 < £2.00 min (GP £2.83 - time £3.39 - refunds £0.09): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [
+        "merchant says they are on auto top-up but no active schedule is on file: check schedules"
+      ],
+      "merchant_name": "Ember Tavern Hackney"
+    },
+    {
+      "deal_id": "D11084-2",
+      "sold_out_id": "SO-D1-016",
+      "merchant_id": "M11084",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 2.46,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.06,
+      "expected_net_gbp": -0.99,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£0.99 < £2.00 min (GP £2.46 - time £3.39 - refunds £0.06): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "The Salt Bistro"
+    },
+    {
+      "deal_id": "D11893-2",
+      "sold_out_id": "SO-D1-005",
+      "merchant_id": "M11893",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 1.64,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.04,
+      "expected_net_gbp": -1.79,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£1.79 < £2.00 min (GP £1.64 - time £3.39 - refunds £0.04): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [
+        "merchant says they are on auto top-up but no active schedule is on file: check schedules",
+        "customers report no availability: check capacity before raising the cap"
+      ],
+      "merchant_name": "Lantern Pizzeria Darlington"
+    },
+    {
+      "deal_id": "D10658-1",
+      "sold_out_id": "SO-D1-008",
+      "merchant_id": "M10658",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 1.35,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.04,
+      "expected_net_gbp": -2.08,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£2.08 < £2.00 min (GP £1.35 - time £3.39 - refunds £0.04): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "The Thyme Grill"
+    },
+    {
+      "deal_id": "D11395-2",
+      "sold_out_id": "SO-D1-001",
+      "merchant_id": "M11395",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 0.98,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.03,
+      "expected_net_gbp": -2.44,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£2.44 < £2.00 min (GP £0.98 - time £3.39 - refunds £0.03): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Rye Brunch Club York"
+    },
+    {
+      "deal_id": "D10444-3",
+      "sold_out_id": "SO-D1-007",
+      "merchant_id": "M10444",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 0.55,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.01,
+      "expected_net_gbp": -2.85,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£2.85 < £2.00 min (GP £0.55 - time £3.39 - refunds £0.01): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "The Aster Nail Studio"
+    },
+    {
+      "deal_id": "D10048-2",
+      "sold_out_id": "SO-D1-009",
+      "merchant_id": "M10048",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 0.26,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.01,
+      "expected_net_gbp": -3.14,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£3.14 < £2.00 min (GP £0.26 - time £3.39 - refunds £0.01): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Summit Cookery School"
+    },
+    {
+      "deal_id": "D10168-1",
+      "sold_out_id": "SO-D1-006",
+      "merchant_id": "M10168",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": -3.39,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£3.39 < £2.00 min (GP £0.00 - time £3.39 - refunds £0.00): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Summit Glassblowing"
+    },
+    {
+      "deal_id": "D12820-1",
+      "sold_out_id": "SO-D1-010",
+      "merchant_id": "M12820",
+      "action": "SKIP_LOW_EV",
+      "rule": "R6_ev_skip",
+      "expected_gross_gp_gbp": 0.0,
+      "rep_time_cost_gbp": 3.39,
+      "expected_late_refund_risk_gbp": 0.0,
+      "expected_net_gbp": -3.39,
+      "priority_score": 0.0,
+      "reason_short": "Est. net -£3.39 < £2.00 min (GP £0.00 - time £3.39 - refunds £0.00): leave alone.",
+      "supporting_quotes": [],
+      "warnings": [],
+      "merchant_name": "Barley Kitchen Sunderland"
+    }
+  ]
+}
