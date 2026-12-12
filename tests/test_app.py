@@ -1,0 +1,114 @@
+import io
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from app.cards import ROOT, load_cards, read
+from app.server import Desk, Handler, OUTCOMES, Sandbox
+from tests._support import no_network
+
+
+class AppTests(unittest.TestCase):
+    def setUp(self):
+        guard = no_network()
+        self.attempts = guard.__enter__()
+        self.addCleanup(guard.__exit__, None, None, None)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "local_marks.jsonl"
+        self.client = Mock(spec=Sandbox)
+        self.client.mark.return_value = True
+        self.desk = Desk(self.client, self.path)
+
+    def tearDown(self):
+        self.assertEqual(self.attempts, [])
+
+    def request(self, method, path, data=None, origin="http://127.0.0.1:8000", mime="application/json"):
+        # Run the real HTTP parser and dispatcher on in-memory streams, even for GET.
+        body = json.dumps(data).encode() if data is not None else b""
+        raw = (f"{method} {path} HTTP/1.0\r\nHost: 127.0.0.1:8000\r\nOrigin: {origin}\r\n"
+               f"Content-Type: {mime}\r\nContent-Length: {len(body)}\r\n\r\n").encode() + body
+        sock = Mock()
+        sock.makefile.return_value = io.BytesIO(raw)
+        output = io.BytesIO()
+        sock.sendall.side_effect = output.write
+        Handler(sock, ("127.0.0.1", 1), SimpleNamespace(desk=self.desk))
+        headers, body = output.getvalue().split(b"\r\n\r\n", 1)
+        return int(headers.split()[1]), json.loads(body) if b"application/json" in headers else body.decode()
+
+    def test_assets_and_snapshot_only(self):
+        for path, snippet in [("/", "Mark Outcome"), ("/desk.js", "Renee Walsh"), ("/style.css", "@media")]:
+            status, text = self.request("GET", path)
+            self.assertEqual(status, 200)
+            self.assertIn(snippet, text)
+        for path in ("/.env", "/../.env", "/api/marks", "/out/local_marks.jsonl"):
+            self.assertEqual(self.request("GET", path)[0], 404)
+        status, doc = self.request("GET", "/api/soldouts")
+        self.assertEqual((status, doc["mode"], len(doc["cards"])), (200, "llm", 18))
+        saved = read(ROOT / "data/llm_detector_results.json")
+        self.assertEqual([x["deal_id"] for x in doc["cards"]], [x["deal_id"] for x in saved["decisions"]])
+        self.assertTrue({"Renee Walsh", "Marcus Bell"} <= {x["rep_name"] for x in doc["cards"]})
+        for card, expected in zip(doc["cards"], saved["decisions"]):
+            self.assertTrue(all(card[key] == value for key, value in expected.items()))
+            self.assertTrue(card["evidence"])
+            self.assertTrue(all(q["source"] and q["date"] and q["text"] for q in card["evidence"]))
+        self.assertEqual({c["merchant_id"] for c in doc["cards"] if any(q.get("historical") for q in c["evidence"])},
+                         {"M10048", "M10658", "M11287"})
+        self.assertEqual(sum(c["truncated"] for c in doc["cards"]), 2)
+        self.client.mark.assert_not_called()
+
+    def test_missing_corrupt_or_partial_llm_file_falls_back(self):
+        folder = self.path.parent
+        for filename in ("analysis/today_soldouts_snapshot.json", "data/today_and_eval_bundle.json",
+                         "data/offline_detector_results.json"):
+            (folder / filename).parent.mkdir(exist_ok=True)
+            shutil.copyfile(ROOT / filename, folder / filename)
+        llm = Path("data/llm_detector_results.json")
+        partial = read(ROOT / llm)
+        partial["merchants"].pop()
+        corrupt = read(ROOT / llm)
+        corrupt["merchants"][0]["signals"] = {}
+        for content in (None, "{", json.dumps(partial), json.dumps(corrupt)):
+            if content:
+                (folder / llm).write_text(content, encoding="utf-8")
+            doc = load_cards(folder)
+            self.assertEqual((doc["mode"], len(doc["cards"])), ("offline", 18))
+
+    def test_mark_each_outcome_and_reload_latest(self):
+        for outcome in OUTCOMES:
+            data = dict(merchant_id="M11287", outcome=outcome, note=" café ")
+            status, result = self.request("POST", "/api/marks", data)
+            self.assertEqual(status, 200)
+            self.assertTrue(result["synced"])
+            self.client.mark.assert_called_with("M11287", outcome, "café")
+        self.assertEqual(len(self.path.read_text().splitlines()), len(OUTCOMES))
+        self.desk = Desk(None, self.path)
+        _, doc = self.request("GET", "/api/soldouts")
+        self.assertEqual([c["mark"] for c in doc["cards"] if c["mark"]], [result["mark"]])
+
+    def test_unavailable_sandbox_still_records_locally(self):
+        self.client.mark.side_effect = TimeoutError
+        data = dict(merchant_id="M11287", outcome="called_raised")
+        for client in (self.client, None):
+            self.desk.client = client
+            status, result = self.request("POST", "/api/marks", data)
+            self.assertEqual((status, result["synced"]), (200, False))
+            self.assertEqual(self.desk.latest["M11287"], result["mark"])
+        with patch.object(Path, "open", side_effect=PermissionError):
+            self.desk.client = self.client
+            self.assertEqual(self.request("POST", "/api/marks", data)[0], 500)
+        self.client.mark.assert_called_once()
+
+    def test_bad_requests_have_no_effects(self):
+        data = dict(merchant_id="M11287", outcome="called_raised")
+        for bad in ([], {}, dict(data, merchant_id="M10001"), dict(data, outcome="other"),
+                    dict(data, note=42), dict(data, note="x" * 241)):
+            self.assertEqual(self.request("POST", "/api/marks", bad)[0], 400)
+        for options, status in [({"origin": "http://example.test"}, 403), ({"mime": "text/plain"}, 415)]:
+            self.assertEqual(self.request("POST", "/api/marks", data, **options)[0], status)
+        self.assertFalse(self.path.exists())
+        self.client.mark.assert_not_called()

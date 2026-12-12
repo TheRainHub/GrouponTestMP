@@ -82,6 +82,7 @@ def _c(*patterns: str) -> tuple[re.Pattern[str], ...]:
 
 
 CAP_REQUEST = _c(
+    rf"\byes please to a top[ -]?up,?\s+{_NUM}\b{_NOT_UNIT}",
     rf"\b(?:raise|up|increase|bump|take|put|move|lift|set|top|push|go|bring)"
     rf"(?: it| the cap| the limit| that| this| them| it up| up)?(?: up)? to {_NUM}\b{_NOT_UNIT}",
     rf"\bmake it (?:up to )?{_NUM}\b{_NOT_UNIT}",
