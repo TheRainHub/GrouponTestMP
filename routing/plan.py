@@ -3,6 +3,7 @@ import csv
 import json
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 if __package__:
@@ -81,13 +82,30 @@ def is_active(row, config, scheduled=()):
     return row["callback_promised"] == "1" or deal not in scheduled
 
 
-def build_plan(rows, priors=None, config=None):
+def _batch_date(rows):
+    dates = []
+    for row in rows:
+        for field in ("task_date", "sold_out_date"):
+            value = row.get(field)
+            if value:
+                try:
+                    dates.append(date.fromisoformat(value.strip()))
+                except ValueError:
+                    continue
+    return max(dates) if dates else date.today()
+
+
+def build_plan(rows, priors=None, config=None, *, as_of=None):
     """Return (today's list, carried over). Each item is a dict with task and rank details."""
     priors = load_priors(priors)
     config = load_config(config)
     scheduled = set()
     if config["suppress_soldout_tasks"]:
-        scheduled = {r["deal_id"] for r in load_suppressions(ROOT / config["suppression_file"])}
+        if as_of is None:
+            rows = list(rows)
+            as_of = _batch_date(rows)
+        deals = load_suppressions(ROOT / config["suppression_file"], as_of=as_of)
+        scheduled = {r["deal_id"] for r in deals}
     active = [r for r in rows if is_active(r, config, scheduled)]
     promised = [r for r in active if r["callback_promised"] == "1"]
     rest = [r for r in active

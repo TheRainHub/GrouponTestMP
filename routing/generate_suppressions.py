@@ -4,7 +4,7 @@ import csv
 from datetime import date
 from pathlib import Path
 
-from .suppressions import COLUMNS, ROOT
+from .suppressions import COLUMNS, DATE_PREFIX, ROOT
 
 
 def generate(source, output, as_of):
@@ -19,6 +19,7 @@ def generate(source, output, as_of):
                     raise ValueError("Active schedule without a deal_id")
                 active[deal] = row["merchant_id"].strip()
     with output.open("w", encoding="utf-8", newline="") as stream:
+        stream.write(f"{DATE_PREFIX}{as_of.isoformat()}\n")
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(COLUMNS)
         for deal, merchant in sorted(active.items()):

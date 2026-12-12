@@ -54,6 +54,30 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(on[3:], sorted(on[3:], key=lambda x: -x["expected_gp"]))
         self.assertTrue(all(x["task_id"] not in {"T-0006", "T-0011", "T-0035"} for x in on + rest))
 
+    def test_stale_snapshot_fails_open_for_both_lists(self):
+        baseline = plan.build_plan(self.rows, config={"suppress_soldout_tasks": False})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "suppressions.csv"
+            path.write_text("# generated_as_of=2026-11-08\ndeal_id,merchant_id\n"
+                            "D12664-1,M12664\nD10003-1,M10003\n", encoding="utf-8")
+            cfg = {"suppress_soldout_tasks": True, "suppression_file": path}
+            with self.assertLogs("routing.suppressions", "WARNING") as logs:
+                self.assertEqual(plan.build_plan(self.rows, config=cfg), baseline)
+            self.assertRegex(logs.output[0], r"suppressions\.csv is stale .*batch_date=2026-11-10.*failing open")
+
+            # At exactly one day old, the same snapshot still filters both deals.
+            today, carried = plan.build_plan(self.rows, config=cfg, as_of=date(2026, 11, 9))
+            remaining = {item["deal_id"] for item in today + carried}
+            self.assertEqual({item["deal_id"] for group in baseline for item in group} - remaining,
+                             {"D12664-1", "D10003-1"})
+
+    def test_latest_sold_out_date_can_make_snapshot_stale(self):
+        rows = [dict(row) for row in self.rows]
+        rows[1]["sold_out_date"] = "2026-11-12"
+        with self.assertLogs("routing.suppressions", "WARNING"):
+            actual = plan.build_plan(iter(rows), config={"suppress_soldout_tasks": True})
+        self.assertEqual(actual, plan.build_plan(rows, config={"suppress_soldout_tasks": False}))
+
     def test_manual_suppressions_and_dnc_veto_callbacks(self):
         for flag in (True, False):
             cfg = {"suppressed_deal_ids": [" extra "], "suppress_soldout_tasks": flag}
@@ -104,6 +128,7 @@ class RoutingTests(unittest.TestCase):
                            "e,m,2026-11-11,\nf,m,2026-01-01,2026-11-09\n", encoding="utf-8-sig")
             day = date(2026, 11, 10)
             self.assertEqual(generate(src, dst, day), 1)
+            self.assertTrue(dst.read_bytes().startswith(b"# generated_as_of=2026-11-10\n"))
             self.assertEqual(load_suppressions(dst)[0]["deal_id"], "d")
             pack = REPO_ROOT / "analize/data/auto_replenish_schedules.csv"
             if pack.exists():

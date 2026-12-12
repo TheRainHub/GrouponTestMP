@@ -1,20 +1,38 @@
 """Read the deal-level list once per enabled run. Never infer merchant-wide blocks."""
 import csv
 import logging
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 COLUMNS = ["deal_id", "merchant_id", "reason", "source", "added_on"]
+DATE_PREFIX = "# generated_as_of="
 log = logging.getLogger(__name__)
 
 
-def load_suppressions(path=None):
+def load_suppressions(path=None, *, as_of=None):
+    """Return deal rows, checking dated snapshots against the batch date if provided."""
     path = Path(path) if path else ROOT / "input/suppressions.csv"
+    if isinstance(as_of, str):
+        as_of = date.fromisoformat(as_of)
+    header_line = 1
     try:
         lines = path.read_text(encoding="utf-8-sig").splitlines()
+        if lines and lines[0].startswith(DATE_PREFIX):
+            header_line = 2
+            stamp = lines.pop(0).removeprefix(DATE_PREFIX).strip()
+            try:
+                generated_as_of = date.fromisoformat(stamp)
+            except ValueError:
+                log.warning("Invalid generated_as_of in %s, failing open", path.name)
+                return []
+            if as_of is not None and (as_of - generated_as_of).days > 1:
+                log.warning("%s is stale (generated_as_of=%s, batch_date=%s), failing open",
+                            path.name, generated_as_of, as_of)
+                return []
         header = [s.strip() for s in next(csv.reader(lines[:1], strict=True), [])]
     except (OSError, UnicodeError, csv.Error) as exc:
-        log.warning("Cannot read %s (%s), ignoring file", path.name, type(exc).__name__)
+        log.warning("Cannot read %s (%s), failing open", path.name, type(exc).__name__)
         return []
     if not {"deal_id", "merchant_id"} <= set(header) or len(set(header)) != len(header):
         log.warning("Invalid headers in %s, ignoring file", path.name)
@@ -22,7 +40,7 @@ def load_suppressions(path=None):
 
     rows = []
     # One physical line per suppression so a stray quote cannot consume the next deal.
-    for number, line in enumerate(lines[1:], 2):
+    for number, line in enumerate(lines[1:], header_line + 1):
         try:
             values = next(csv.reader([line], strict=True))
             row = dict(zip(header, (v.strip() for v in values), strict=True))

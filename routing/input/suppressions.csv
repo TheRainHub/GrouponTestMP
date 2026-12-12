@@ -1,3 +1,4 @@
+# generated_as_of=2026-11-10
 deal_id,merchant_id,reason,source,added_on
 D10003-1,M10003,auto_replenish,auto_replenish_schedules.csv,2026-11-10
 D10003-2,M10003,auto_replenish,auto_replenish_schedules.csv,2026-11-10
