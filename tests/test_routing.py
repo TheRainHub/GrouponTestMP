@@ -71,6 +71,20 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual({item["deal_id"] for group in baseline for item in group} - remaining,
                              {"D12664-1", "D10003-1"})
 
+    def test_missing_generated_as_of_fails_open(self):
+        baseline = plan.build_plan(self.rows, config={"suppress_soldout_tasks": False})
+        warning = "suppressions.csv is missing generated_as_of header, failing open"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "suppressions.csv"
+            cfg = {"suppress_soldout_tasks": True, "suppression_file": path}
+            for content in ("", "deal_id,merchant_id\nD12664-1,M12664\nD10003-1,M10003\n"):
+                with self.subTest(content=content):
+                    path.write_text(content, encoding="utf-8")
+                    with self.assertLogs("routing.suppressions", "WARNING") as logs:
+                        self.assertEqual(load_suppressions(path), [])
+                        self.assertEqual(plan.build_plan(self.rows, config=cfg), baseline)
+                    self.assertEqual([r.getMessage() for r in logs.records], [warning, warning])
+
     def test_latest_sold_out_date_can_make_snapshot_stale(self):
         rows = [dict(row) for row in self.rows]
         rows[1]["sold_out_date"] = "2026-11-12"
@@ -107,11 +121,12 @@ class RoutingTests(unittest.TestCase):
             path = Path(folder) / "s.csv"
             with self.assertLogs("routing.suppressions", "WARNING"):
                 self.assertEqual(load_suppressions(path), [])
-                path.write_bytes(b"bad,header\n")
+                path.write_bytes(b"# generated_as_of=2026-11-10\nbad,header\n")
                 self.assertEqual(load_suppressions(path), [])
                 path.write_bytes(b"\xff")
                 self.assertEqual(load_suppressions(path), [])
-            path.write_text(' deal_id ,merchant_id\n ,M1\n"broken\na,b,c\nshort\n  ABC , M1 \n',
+            path.write_text('# generated_as_of=2026-11-10\n'
+                            ' deal_id ,merchant_id\n ,M1\n"broken\na,b,c\nshort\n  ABC , M1 \n',
                             encoding="utf-8-sig")
             cfg = {"suppress_soldout_tasks": True, "suppression_file": path}
             rows = [dict(self.rows[0], merchant_id="M1", deal_id=d) for d in (" ABC ", "DEF")]
