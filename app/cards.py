@@ -45,7 +45,7 @@ def build_cards(bundle, snapshot, results):
     rows = {r["merchant_id"]: r for r in results["merchants"]}
     if len(rows) != len(results["merchants"]) or set(rows) != {m["merchant_id"] for m in bundle["merchants"]}:
         raise ValueError("Incomplete results")
-    reps = {r["sold_out_id"]: r["rep_name"] for r in snapshot["data"]}
+    soldouts = {r["sold_out_id"]: r for r in snapshot["data"]}
     cards = []
     for m in bundle["merchants"]:
         row = rows[m["merchant_id"]]
@@ -56,14 +56,16 @@ def build_cards(bundle, snapshot, results):
                 or "llm_error" in row["extraction"]):
             raise ValueError("Inconsistent signals")
         for deal in m["sold_out_deals"]:
-            decision = money.decide({**m, **deal}, signals)
+            row_snapshot = soldouts[deal["sold_out_id"]]
+            restocked = row_snapshot.get("already_restocked", deal.get("already_restocked", False))
+            decision = money.decide({**m, **deal, "already_restocked": restocked}, signals)
             cards.append(dict(decision.to_dict(), merchant_name=m["merchant_name"],
                               category=m["category"], size_band=m["size_band"], cap=deal["cap"],
-                              deal_name=deal["deal_name"], rep_name=reps[deal["sold_out_id"]],
+                              deal_name=deal["deal_name"], rep_name=row_snapshot["rep_name"],
                               schedule_ids=deal["active_schedule_ids"],
                               truncated=bool(row["truncated_note_ids"]),
                               evidence=evidence(m, decision, row, date.fromisoformat(bundle["as_of"]))))
-    if {r["sold_out_id"] for r in cards} != set(reps):
+    if {r["sold_out_id"] for r in cards} != set(soldouts):
         raise ValueError("Incomplete deal list")
     return sorted(cards, key=lambda c: (-c["priority_score"], -c["expected_net_gbp"], c["deal_id"]))
 

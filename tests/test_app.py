@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from app.cards import ROOT, load_cards, read
+from app.cards import ROOT, build_cards, load_cards, read
 from app.server import Desk, Handler, OUTCOMES, Sandbox
 from tests._support import no_network
 
@@ -60,6 +60,23 @@ class AppTests(unittest.TestCase):
                          {"M10048", "M10658", "M11287"})
         self.assertEqual(sum(c["truncated"] for c in doc["cards"]), 2)
         self.client.mark.assert_not_called()
+
+    def test_already_restocked_moves_only_flagged_deal_to_skips(self):
+        bundle = read(ROOT / "data/today_and_eval_bundle.json")
+        snapshot = read(ROOT / "analysis/today_soldouts_snapshot.json")
+        results = read(ROOT / "data/llm_detector_results.json")
+        before = {c["sold_out_id"]: c["action"] for c in self.desk.data["cards"]}
+        sid = next(k for k, action in before.items() if action == "CALL")
+        deal = next(d for m in bundle["merchants"] for d in m["sold_out_deals"] if d["sold_out_id"] == sid)
+        row = next(r for r in snapshot["data"] if r["sold_out_id"] == sid)
+        for record in (deal, row):
+            record["already_restocked"] = True
+            cards = build_cards(bundle, snapshot, results)
+            del record["already_restocked"]
+            actions = {c["sold_out_id"]: c["action"] for c in cards}
+            self.assertEqual(actions, {**before, sid: "SKIP_ALREADY_RESTOCKED"})
+            card = next(c for c in cards if c["sold_out_id"] == sid)
+            self.assertEqual(card["reason_short"], "Already self-restocked via Deal Alert — no call needed")
 
     def test_self_contained_queue_escapes_saved_text(self):
         note = '</script><img src="https://example.test/"> £5 & café'

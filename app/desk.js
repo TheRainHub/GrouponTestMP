@@ -9,6 +9,7 @@ const actions = {
   CALL_PRICE_CHECK: ["Price Check Call", "phone", "call"],
   FULFIL_CAP_REQUEST: ["Send to Ops (Cap Request)", "send", "ops"],
   HOLD_OVERLOADED: ["Hold — Overloaded", "pause", "hold"],
+  SKIP_ALREADY_RESTOCKED: ["Already Restocked", "skip", "skip"],
   SKIP_AUTO_REPLENISH: ["Auto-Replenish Active", "skip", "skip"],
   SKIP_DNC_OR_OPTOUT: ["Do Not Contact", "skip", "skip"],
   SKIP_LOW_EV: ["Low Expected Value", "skip", "skip"]
@@ -44,6 +45,7 @@ function takeaway(c) {
     case "CALL_PRICE_CHECK": return "Discuss pricing before raising the cap.";
     case "FULFIL_CAP_REQUEST": return "Route the requested cap change to Ops.";
     case "HOLD_OVERLOADED": return "Keep the cap in place until capacity improves.";
+    case "SKIP_ALREADY_RESTOCKED": return c.reason_short;
     case "SKIP_AUTO_REPLENISH": return "A scheduled top-up will restock this deal.";
     case "SKIP_DNC_OR_OPTOUT": return "Leave this deal sold out. Do not call.";
     case "SKIP_LOW_EV": return "Below the " + currency.format(threshold) + " call minimum.";

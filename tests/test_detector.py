@@ -206,6 +206,42 @@ class SubprocessCliTests(unittest.TestCase):
             self.assertIn("offline: 14 merchants, 13 decisions", p.stderr)
 
 
+class DemandSignalTests(unittest.TestCase):
+    def signals(self, text, source="rep_notes"):
+        doc, _ = detector.analyse([{"merchant_id": "M1", source: [{"text": text}]}])
+        return doc["merchants"][0]["signals"]
+
+    def test_busy_rep_notes_mean_demand(self):
+        for text in ("rammed", "merchant rammed", "full", "place is full", "they're absolutely full"):
+            with self.subTest(text=text):
+                signals = self.signals(text)
+                self.assertTrue(signals["positive_volume"])
+                self.assertFalse(signals["capacity_overload"])
+
+    def test_explicit_capacity_problem_wins_over_demand_shorthand(self):
+        for text in ("cust tried 3 times, fully booked", "rammed, can't cope", "stop sending",
+                     "overwhelmed", "place is full, turning customers away", "full till January"):
+            with self.subTest(text=text):
+                signals = self.signals(text)
+                self.assertTrue(signals["capacity_overload"])
+                self.assertFalse(signals["positive_volume"])
+
+    def test_negation_and_unrelated_uses(self):
+        for text in ("not rammed", "not full", "full refund", "stop sending emails", "stop sending more emails"):
+            with self.subTest(text=text):
+                signals = self.signals(text)
+                self.assertFalse(signals["positive_volume"])
+                self.assertFalse(signals["capacity_overload"])
+
+    def test_review_needs_explicit_booking_failure(self):
+        signals = self.signals("Place was rammed", "reviews")
+        self.assertFalse(signals["positive_volume"])
+        self.assertFalse(signals["capacity_overload"])
+        for text in ("Tried 3 times, fully booked", "They can't cope", "They turned us away"):
+            with self.subTest(text=text):
+                self.assertTrue(self.signals(text, "reviews")["capacity_overload"])
+
+
 class UnseenInputTests(unittest.TestCase):
     """Inputs the detector has never seen, in the other supported shapes."""
 

@@ -120,20 +120,36 @@ NO_RAISE = _c(
     r"\bleave (?:the )?cap\b",
     r"\bnot taking (?:any )?more\b",
 )
-CAPACITY_AFFIRM = _c(
+EXPLICIT_OVERLOAD = _c(
     r"\bfully booked\b",
-    r"\bbooked (?:up|out)\b",
+    r"\bbooked (?:up|out|solid)\b",
+    r"\bturn(?:ed|ing|s)? (?:customers? |cust |people |us |me |them )?away\b",
+    r"\boverwhelmed\b",
+    r"\bstop sending\b(?=$|[.,!?:;]|\s+(?:more )?(?:customers|bookings|vouchers|people)\b)",
+)
+CAPACITY_AFFIRM = EXPLICIT_OVERLOAD + _c(
     r"\bat (?:full )?capacity\b",
-    r"\brammed\b|\bswamped\b|\brushed off (?:our|my) feet\b",
-    r"\b(?:we are|we're|i'm|i am|we were|they're|she's|he's) (?:completely |totally |absolutely )?full\b",
+    r"\bswamped\b",
     r"\bfull (?:until|till|this week|this month|for (?:the )?(?:next|rest))\b",
     r"\btoo many (?:for (?:us|me|them|her|him)|vouchers|bookings|customers|to (?:cope|handle|manage))\b",
 )
+# The same words in a UK rep's shorthand describe demand unless the note reports overload.
+REPLY_CAPACITY = CAPACITY_AFFIRM + _c(
+    r"\brammed\b|\brushed off (?:our|my) feet\b",
+    r"\b(?:we are|we're|i'm|i am|we were|they're|she's|he's) (?:completely |totally |absolutely )?full\b",
+)
+REP_DEMAND = _c(
+    r"\brammed\b",
+    r"\bfull\b(?=\s*(?:$|[.,!?:;-]|(?:and|but|so|again|today|tonight|on|at|every|send|raise)\b))",
+)
 # Already negative in form ("can't cope"), so a preceding negator ("Dont raise it we cant cope")
 # must not cancel them: these are not negation-checked.
-CAPACITY_NEGFORM = _c(
-    r"\bno (?:space|room|availability|slots)\b",
-    r"\b(?:can'?t|cannot|cant|unable to|struggling to) (?:cope|keep up|fit (?:any|more|them|anyone))\b",
+CANNOT_FULFIL = _c(
+    r"\b(?:can'?t|cannot|unable to|struggling to) (?:cope|keep up|fit (?:any|more|them|anyone)|"
+    r"(?:take|accept) (?:any )?(?:more|extra)|fulfill? bookings)\b",
+)
+CAPACITY_NEGFORM = CANNOT_FULFIL + _c(
+    r"\bno (?:more )?(?:space|room|availability|slots)\b",
     r"\b(?:doesn'?t|does not|don'?t|do not) want (?:any )?more (?:bookings|vouchers|customers|people)\b",
 )
 _FULL_KIND = re.compile(r"full|booked", _I)
@@ -212,7 +228,7 @@ SOURCE_SIGNALS: dict[str, frozenset[str]] = {
         "broken_link", "positive_volume", "alerts_opt_out", "already_auto_topup", "phishing_concern",
     }),
     "rep_notes": frozenset({"merchant_opt_out", "capacity_overload", "positive_volume", "already_auto_topup"}),
-    "reviews": frozenset({"customer_capacity_pain"}),
+    "reviews": frozenset({"customer_capacity_pain", "capacity_overload"}),
     "refunds": frozenset({"customer_capacity_pain"}),
 }
 
@@ -290,10 +306,14 @@ def scan_message(text: str, source: str) -> list[Hit]:
             hits += [h for _, h in _iter(OPT_OUT_SOFT, text, "merchant_opt_out", "opt_out_soft", False)]
 
     # --- capacity overload ----------------------------------------------------------------
-    if want("capacity_overload") and not caps:  # an explicit request in the same message wins
+    if source == "reviews":
+        hits += [h for _, h in _iter(EXPLICIT_OVERLOAD, text, "capacity_overload", "capacity", True)]
+        hits += [h for _, h in _iter(CANNOT_FULFIL, text, "capacity_overload", "capacity", False)]
+    elif want("capacity_overload") and not caps:  # an explicit request in the same message wins
         if not calls:  # "don't raise it yet, can someone call me about the price" -> a call ask
             hits += [h for _, h in _iter(NO_RAISE, text, "capacity_overload", "no_raise", False)]
-        for m, h in _iter(CAPACITY_AFFIRM, text, "capacity_overload", "capacity", True):
+        patterns = REPLY_CAPACITY if source == "deal_alert_replies" else CAPACITY_AFFIRM
+        for m, h in _iter(patterns, text, "capacity_overload", "capacity", True):
             if _FULL_KIND.search(m.group(0)):
                 _, b = sentence_of(text, m.start())
                 tail = text[m.end():b]
@@ -314,6 +334,8 @@ def scan_message(text: str, source: str) -> list[Hit]:
 
     if want("positive_volume"):
         hits += [h for _, h in _iter(POSITIVE_VOLUME, text, "positive_volume", "positive", True)]
+        if source == "rep_notes" and not any(h.signal == "capacity_overload" for h in hits):
+            hits += [h for _, h in _iter(REP_DEMAND, text, "positive_volume", "positive", True)]
     if want("alerts_opt_out"):
         hits += [h for _, h in _iter(ALERTS_OPT_OUT, text, "alerts_opt_out", "alerts_opt_out", False)]
     if want("phishing_concern"):

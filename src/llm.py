@@ -98,11 +98,11 @@ Signals (true only when a record clearly says so; read negation carefully: "no n
 - explicit_cap_request: in a deal_alert_reply the merchant asks for a specific new voucher cap ("make it 30", "raise it to 25", "double it"). Put the number in explicit_cap_request_qty, or 2/3 in explicit_cap_request_multiplier for double/triple. Not from rep_notes.
 - merchant_opt_out: the merchant does not want to be called or wants the deal left sold out ("don't ring me", "leave it sold out", "no chasing"). If the same message also asks for a specific cap ("don't call, just make it 20"), use prefers_no_calls instead.
 - prefers_no_calls: a no-call preference stated alongside an explicit cap request.
-- capacity_overload: the merchant says they are full, can't cope, or not to raise the cap. Not when they are fully booked but still ask for more ("fully booked so take it up to 45"). A "don't raise it yet, call me about the price" reply is wants_price_call, not overload.
+- capacity_overload: in rep_notes or reviews require explicit inability to fulfil bookings or customers being turned away ("fully booked, cust tried 3 times", "can't cope", "stop sending" customers, "overwhelmed"). In merchant replies also respect requests not to raise the cap. Exclude "fully booked so take it up to 45" and treat "don't raise it yet, call me about the price" as wants_price_call.
 - customer_capacity_pain: customers (reviews/refunds) say they could not get a slot, appointment or date.
 - wants_price_call: in a deal_alert_reply the merchant asks for a call or chat (price, terms, deal changes).
 - broken_link: in a deal_alert_reply the merchant says the one-click link or login failed.
-- positive_volume: the merchant wants more vouchers/bookings or has spare capacity.
+- positive_volume: the merchant wants more vouchers/bookings or has spare capacity. In UK rep_notes, "rammed" or standalone "full" ("merchant rammed", "place is full") means booming demand, not capacity_overload. If the note also reports inability to fulfil bookings, use capacity_overload instead of inferring demand from those words.
 - alerts_opt_out: the merchant asks to stop the alert emails.
 - already_auto_topup: the merchant says they are already on an automatic top-up.
 - phishing_concern: the merchant thinks the alert email is spam, fake or phishing.

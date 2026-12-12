@@ -100,6 +100,15 @@ class ActionBranchTests(unittest.TestCase):
         self.assertEqual(r.action, SKIP_AUTO_REPLENISH)
         self.assertEqual(pounds(r), ZERO)
 
+    def test_already_restocked_skips_even_with_a_cap_request(self):
+        r = decide(deal(already_restocked=True), Signals(explicit_cap_request_qty=120))
+        self.assertEqual(r.action, money.SKIP_ALREADY_RESTOCKED)
+        self.assertEqual(r.reason_short, "Already self-restocked via Deal Alert — no call needed")
+        self.assertEqual(pounds(r), ZERO)
+        self.assertEqual(r.priority_score, 0)
+        self.assertEqual(decide(deal(already_restocked=False)), decide(deal()))
+        self.assertEqual(decide(deal(already_restocked=True, do_not_contact=True)).action, SKIP_DNC_OR_OPTOUT)
+
     def test_dnc_flag_variants(self):
         for v in ("1", "1.0", " TRUE", "yes", "Y", 1, 1.0, True):
             with self.subTest(v=v):

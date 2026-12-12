@@ -21,11 +21,13 @@ from .signals import Quote, Signals
 CALL = "CALL"
 CALL_PRICE_CHECK = "CALL_PRICE_CHECK"
 FULFIL_CAP_REQUEST = "FULFIL_CAP_REQUEST"
+SKIP_ALREADY_RESTOCKED = "SKIP_ALREADY_RESTOCKED"
 SKIP_AUTO_REPLENISH = "SKIP_AUTO_REPLENISH"
 SKIP_DNC_OR_OPTOUT = "SKIP_DNC_OR_OPTOUT"
 HOLD_OVERLOADED = "HOLD_OVERLOADED"
 SKIP_LOW_EV = "SKIP_LOW_EV"
-ACTIONS = (CALL, CALL_PRICE_CHECK, FULFIL_CAP_REQUEST, SKIP_AUTO_REPLENISH, SKIP_DNC_OR_OPTOUT, HOLD_OVERLOADED, SKIP_LOW_EV)
+ACTIONS = (CALL, CALL_PRICE_CHECK, FULFIL_CAP_REQUEST, SKIP_ALREADY_RESTOCKED, SKIP_AUTO_REPLENISH,
+           SKIP_DNC_OR_OPTOUT, HOLD_OVERLOADED, SKIP_LOW_EV)
 
 # priority tier per action: sort the rep's list by priority_score descending
 _TIER = {FULFIL_CAP_REQUEST: 3, CALL_PRICE_CHECK: 2, CALL: 1}
@@ -188,6 +190,7 @@ class DealInput:
     merchant_refund_rate_90d: float | None = None  # refund £ / GP £ over 90 days, as a fraction (0.08 = 8%)
     repeat_soldouts_12m: int | None = None
     sold_out_id: str | None = None
+    already_restocked: bool = False
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> "DealInput":
@@ -377,6 +380,11 @@ def decide(deal: DealInput | Mapping[str, Any], signals: Signals | Mapping[str, 
                       f"Merchant opted out{_latest_date(signals, 'merchant_opt_out')}: no call, leave sold out.",
                       quotes=_quote_dicts(signals, "merchant_opt_out"))
 
+    restocked, _ = parse_flag(deal.already_restocked, fail_closed=False)
+    if restocked:
+        return result(SKIP_ALREADY_RESTOCKED, "R2_already_restocked",
+                      "Already self-restocked via Deal Alert — no call needed")
+
     # R2: an active auto-replenish schedule restocks 96-100% with or without a call (eda_report §3.1)
     if auto:
         extra = f" Merchant also asked for cap {qty}: check the schedule's top-up." if qty is not None else ""
@@ -386,7 +394,7 @@ def decide(deal: DealInput | Mapping[str, Any], signals: Signals | Mapping[str, 
 
     overload_reason = None
     if signals.capacity_overload:
-        overload_reason = f"Merchant says they're at capacity{_latest_date(signals, 'capacity_overload')}: don't push the cap."
+        overload_reason = f"Capacity problem reported{_latest_date(signals, 'capacity_overload')}. Don't push the cap."
     elif deal.merchant_refund_rate_90d is not None and deal.merchant_refund_rate_90d >= cfg.overload_refund_rate_threshold:
         overload_reason = (f"Refunds are {deal.merchant_refund_rate_90d:.0%} of GP "
                            f"(>= {cfg.overload_refund_rate_threshold:.0%}): fix capacity before raising the cap.")
