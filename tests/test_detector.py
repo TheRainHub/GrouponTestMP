@@ -446,6 +446,13 @@ class LlmClientTests(unittest.TestCase):
         self.assertEqual(resp["stop_reason"], "end_turn")
         self.assertEqual(sleeps, [3.0])
         self.assertEqual(c.calls, 2)
+        self.assertEqual((c.input_tokens, c.output_tokens), (1000, 200))
+
+    def test_retry_cannot_bypass_call_limit(self):
+        c, _ = client(FakeTransport([(503, {}, b""), self.OK]), max_calls=1)
+        with self.assertRaises(llm.LLMBudgetExceeded):
+            c.create({})
+        self.assertEqual(c.calls, 1)
 
     def test_529_and_5xx_backoff_without_header(self):
         t = FakeTransport([(529, {}, b""), (503, {}, b""), self.OK])

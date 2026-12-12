@@ -473,6 +473,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
                     help="auto = the thinking-off setting the model accepts")
     ap.add_argument("--no-server-fallbacks", action="store_true", help="llm mode: do not request server-side refusal fallback")
     ap.add_argument("--max-llm-calls", type=int, default=200)
+    ap.add_argument("--max-retries", type=int, default=4)
     ap.add_argument("--budget-usd", type=float, default=5.0)
     ap.add_argument("--rate-per-s", type=float, default=2.0)
     ap.add_argument("--env-file", type=Path, help="llm mode: read GROUPON_API_KEY / LLM_BASE_URL from this file")
@@ -495,6 +496,7 @@ def _make_llm_client(args: argparse.Namespace):
         base_url=base, api_key=key, model=args.model or env.get("LLM_MODEL") or llm.DEFAULT_MODEL,
         max_tokens=args.max_tokens, thinking=thinking, server_fallbacks=not args.no_server_fallbacks,
         rate_per_s=args.rate_per_s, max_calls=args.max_llm_calls, budget_usd=args.budget_usd,
+        max_retries=args.max_retries,
     )
     return llm.LLMClient(settings)
 
@@ -520,6 +522,8 @@ def main(argv: list[str] | None = None) -> int:
         client = _make_llm_client(args)
         doc, new_cache = run(client)
         doc["engine"]["llm_calls"] = client.calls
+        doc["engine"]["input_tokens"] = client.input_tokens
+        doc["engine"]["output_tokens"] = client.output_tokens
         doc["engine"]["llm_estimated_spend_usd"] = round(client.spent_usd, 4)
         if args.write_llm_cache:
             existing = _load_cache(args.write_llm_cache) if args.write_llm_cache.exists() else {}

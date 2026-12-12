@@ -239,6 +239,8 @@ class LLMClient:
     clock: Callable[[], float] = time.monotonic
     calls: int = 0
     spent_usd: float = 0.0
+    input_tokens: int = 0
+    output_tokens: int = 0
     _last_call_at: float | None = None
 
     @property
@@ -256,17 +258,20 @@ class LLMClient:
         usage = resp.get("usage") or {}
         price_in, price_out = MODEL_PRICES_USD_PER_MTOK.get(self.settings.model, (4.0, 20.0))
         tokens_in = sum(int(usage.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-        self.spent_usd += tokens_in / 1e6 * price_in + int(usage.get("output_tokens") or 0) / 1e6 * price_out
+        tokens_out = int(usage.get("output_tokens") or 0)
+        self.input_tokens += tokens_in
+        self.output_tokens += tokens_out
+        self.spent_usd += (tokens_in * price_in + tokens_out * price_out) / 1e6
 
     def create(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         """POST one extraction request with retries; returns the decoded response JSON (any stop_reason)."""
-        if self.calls >= self.settings.max_calls:
-            raise LLMBudgetExceeded(f"max_calls={self.settings.max_calls} reached")
         if self.spent_usd >= self.settings.budget_usd:
             raise LLMBudgetExceeded(f"estimated spend ${self.spent_usd:.4f} >= budget ${self.settings.budget_usd:.2f}")
         headers, body = build_request(self.settings, payload)
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         for attempt in range(self.settings.max_retries + 1):
+            if self.calls >= self.settings.max_calls:
+                raise LLMBudgetExceeded(f"max_calls={self.settings.max_calls} reached")
             self._throttle()
             self._last_call_at = self.clock()
             self.calls += 1
