@@ -56,12 +56,18 @@ Whoever picks it up: decide what goes in the file and why, wire it into `plan.py
 
 Do-not-contact and manual `suppressed_deal_ids` exclusions always apply. A promised callback (`callback_promised == "1"`) bypasses only the scheduled-deal filter. Callback order, failed-attempt pauses, GP ranking and the 210-minute budget stay the same.
 
+### Open items (before enabling `suppress_soldout_tasks`)
+
+`routing/input/suppressions.csv` is a static point-in-time snapshot from `2026-11-10`. The automated nightly refresh is unscheduled. Before setting `suppress_soldout_tasks` to `true`, agree on ownership and timing with Merchant Ops and schedule the refresh to finish before the planner runs.
+
 ### Configuration and rollback
+
+The planner and suppression reader share one root for `config/`, `priors.json` and `input/`. In this checkout it is the directory containing `plan.py`. In the production layout shown in `analize/routing/`, it is the parent of the Python package.
 
 The planner applies settings in this order, with later values taking precedence.
 
 1. Start with the planner defaults.
-2. Load `config/routing.json` and `priors.json` under `routing/`.
+2. Load `config/routing.json` and `priors.json` from that root.
 3. Merge `config/env_overrides.json` by nested key. It currently overrides only `priors.restock` (`called` 0.46, `left_alone` 0.43) and contains no `suppressed_deal_ids`. Manual deal IDs accumulate across files.
 4. For CLI runs, the process environment variable `SUPPRESS_SOLDOUT_TASKS` overrides the JSON switch. Use `true` or `1` to enable it. To roll back, set it to `false` or `0` and rerun the planner.
 

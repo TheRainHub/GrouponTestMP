@@ -4,7 +4,9 @@ import logging
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+# Production keeps config/, priors.json and input/ one level above the package.
+PACKAGE_DIR = Path(__file__).resolve().parent
+ROOT = PACKAGE_DIR if (PACKAGE_DIR / "config/routing.json").is_file() else PACKAGE_DIR.parent
 COLUMNS = ["deal_id", "merchant_id", "reason", "source", "added_on"]
 DATE_PREFIX = "# generated_as_of="
 log = logging.getLogger(__name__)

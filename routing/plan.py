@@ -4,14 +4,11 @@ import json
 import os
 import sys
 from datetime import date
-from pathlib import Path
 
 if __package__:
-    from .suppressions import load_suppressions
+    from .suppressions import ROOT, load_suppressions
 else:  # Preserve the legacy "python routing/plan.py <csv>" invocation.
-    from suppressions import load_suppressions
-
-ROOT = Path(__file__).resolve().parent
+    from suppressions import ROOT, load_suppressions
 
 # Used when a key is missing from config/routing.json.
 DEFAULTS = {
