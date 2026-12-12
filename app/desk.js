@@ -1,22 +1,31 @@
 "use strict";
+
 const $ = selector => document.querySelector(selector);
-const reps = $("#rep"), cards = $("#cards"), dialog = $("dialog");
+const {cards, threshold, as_of} = JSON.parse($("#snapshot").textContent);
+const reps = $("#reps"), dialog = $("dialog"), form = $("form");
+const submit = $("button[type=submit]");
 const actions = {
-  CALL: ["Call", "green"], CALL_PRICE_CHECK: ["Call · Price check", "blue"],
-  FULFIL_CAP_REQUEST: ["Fulfil cap request", "blue"], HOLD_OVERLOADED: ["Hold · Overloaded", "amber"],
-  SKIP_DNC_OR_OPTOUT: ["Skip · Do not contact", "red"],
-  SKIP_AUTO_REPLENISH: ["Skip · Auto-replenish", "purple"], SKIP_LOW_EV: ["Skip · Low EV", "grey"]
+  CALL: ["Call Now", "phone", "call"],
+  CALL_PRICE_CHECK: ["Price Check Call", "phone", "call"],
+  FULFIL_CAP_REQUEST: ["Send to Ops (Cap Request)", "send", "ops"],
+  HOLD_OVERLOADED: ["Hold — Overloaded", "pause", "hold"],
+  SKIP_AUTO_REPLENISH: ["Auto-Replenish Active", "skip", "skip"],
+  SKIP_DNC_OR_OPTOUT: ["Do Not Contact", "skip", "skip"],
+  SKIP_LOW_EV: ["Low Expected Value", "skip", "skip"]
 };
-const labels = {
-  called_raised: "Called · Cap raised", called_no_change: "Called · No change",
-  skipped_auto: "Skipped · Auto-replenish", hold_overloaded: "On hold · Overloaded",
-  ops_fulfilment: "Sent to Ops for fulfilment"
+const outcomes = {
+  called_raised: "Called — Cap Raised",
+  called_no_change: "Called — No Change",
+  skipped_auto: "Skipped — Auto Top-Up",
+  hold_overloaded: "Hold — Merchant Overloaded",
+  ops_fulfilment: "Sent to Ops"
 };
 const sources = {rep_notes: "Rep note", reviews: "Review", refunds: "Refund", deal_alert_replies: "Deal Alert reply"};
 const currency = new Intl.NumberFormat("en-GB", {style: "currency", currency: "GBP"});
+const net = value => (value > 0 ? "+" : "") + currency.format(value);
 const day = value => new Date(value + "T00:00:00").toLocaleDateString("en-GB",
   {day: "numeric", month: "short", year: "numeric"});
-let deals = [], filter = "all", selected, busy = false, timer, threshold;
+let work = [], selected, busy = false, timer;
 
 function append(parent, tag, text, cls = "") {
   const element = document.createElement(tag);
@@ -26,123 +35,198 @@ function append(parent, tag, text, cls = "") {
   return element;
 }
 
-function reason(c) {
+function takeaway(c) {
   switch (c.action) {
-    case "CALL": return "Cap " + c.cap + " · Net meets the " + threshold + " minimum.";
-    case "SKIP_LOW_EV": return "Net falls below the " + threshold + " minimum.";
-    case "SKIP_AUTO_REPLENISH": return "Auto top-up active · " + c.schedule_ids.join(", ");
-    case "SKIP_DNC_OR_OPTOUT": return "Leave sold out. Do not contact.";
-    case "CALL_PRICE_CHECK": return "Discuss terms before any increase.";
-    default: return c.reason_short;
+    case "CALL":
+      if (c.warnings.some(w => w.includes("check capacity"))) return "Check capacity before raising the cap.";
+      if (c.evidence.some(q => q.historical)) return "Confirm the earlier top-up request is still valid.";
+      return "Potential gain clears the " + currency.format(threshold) + " call minimum.";
+    case "CALL_PRICE_CHECK": return "Discuss pricing before raising the cap.";
+    case "FULFIL_CAP_REQUEST": return "Route the requested cap change to Ops.";
+    case "HOLD_OVERLOADED": return "Keep the cap in place until capacity improves.";
+    case "SKIP_AUTO_REPLENISH": return "A scheduled top-up will restock this deal.";
+    case "SKIP_DNC_OR_OPTOUT": return "Leave this deal sold out. Do not call.";
+    case "SKIP_LOW_EV": return "Below the " + currency.format(threshold) + " call minimum.";
+  }
+}
+
+function evidence(container, c) {
+  for (const q of c.evidence) {
+    const quote = append(container, "blockquote", "");
+    append(quote, "p", "“" + q.text + "”");
+    const meta = [sources[q.source], q.date && day(q.date), q.context && "Context only"];
+    append(quote, "small", meta.filter(Boolean).join(" · "));
+    if (q.historical) append(quote, "span", "Historical request · Over 45 days old", "warning");
+    if (q.is_truncated) append(quote, "span", "Note cut at 500 characters", "warning");
+  }
+  // Another note on the account can be partial even if this quote is complete.
+  if (c.truncated && !c.evidence.some(q => q.is_truncated)) {
+    append(container, "span", "Rep note cut at 500 characters", "warning");
   }
 }
 
 function showMark(article, c) {
-  article.querySelector(".saved").textContent = c.mark ? "✓ " + labels[c.mark.outcome] : "";
-  article.querySelector(".mark").textContent = c.mark ? "Edit outcome" : "Mark Outcome";
+  article.querySelector(".controls").classList.toggle("logged", !!c.mark);
+  article.querySelector(".saved span").textContent = c.mark ? outcomes[c.mark.outcome] : "";
+  article.querySelector(".mark span").textContent = c.mark ? "Edit" :
+    article.classList.contains("skip") ? "Override / Log" : "Log Outcome";
 }
 
 function card(c) {
   const article = $("#card").content.firstElementChild.cloneNode(true);
   const el = selector => article.querySelector(selector);
-  const [label, colour] = actions[c.action];
-  el(".badge").classList.add(colour);
-  el(".badge").textContent = label;
-  el(".badge").title = c.action;
-  el(".rep").textContent = c.rep_name;
-  el("h2").textContent = c.merchant_name;
+  const [label, icon, type] = actions[c.action];
+  article.className = type;
+  el(".badge use").setAttribute("href", "#" + icon);
+  el(".badge span").textContent = label;
+  el(".net").textContent = type === "skip" ? "Skip" : net(c.expected_net_gbp) + " net";
+  el("h3").textContent = c.merchant_name;
   el(".deal").textContent = c.deal_name;
-  el(".meta").textContent = [c.category, "Band " + c.size_band, c.deal_id].join("  ·  ");
-  const amounts = [c.expected_gross_gp_gbp, -c.rep_time_cost_gbp,
-                   -c.expected_late_refund_risk_gbp, c.expected_net_gbp];
-  article.querySelectorAll(".money b").forEach((b, i) => {
-    b.textContent = currency.format(amounts[i] || 0);
-    if (i === 3 && amounts[i] > 0) b.className = "positive";
-  });
-  el(".reason").textContent = reason(c);
-  for (const q of c.evidence) {
-    const block = append(el(".quotes"), "blockquote", "");
-    if (q.historical) append(block, "strong", "Historical cap request · Over 45 days old");
-    append(block, "div", "“" + q.text + "”");
-    append(block, "small", (q.context ? "Context · " : "") + sources[q.source] + " · " + day(q.date));
+  el(".reason").textContent = takeaway(c);
+  evidence(el(".quotes"), c);
+  el(".rep b").textContent = c.rep_name.split(" ").map(part => part[0]).join("").slice(0, 2);
+  el(".rep span").textContent = c.rep_name;
+
+  const minimum = currency.format(threshold);
+  if (c.action === "CALL" || c.action === "SKIP_LOW_EV") {
+    el(".breakdown p").textContent = "Current cap " + c.cap + " · Minimum net per call " + minimum;
+  } else {
+    el(".breakdown p").textContent = c.reason_short;
   }
-  for (const warning of c.warnings) append(el(".warnings"), "p", warning);
-  if (c.truncated) append(el(".warnings"), "p", "A rep note was cut at 500 characters.");
+  const values = [currency.format(c.expected_gross_gp_gbp), currency.format(-c.rep_time_cost_gbp || 0),
+    currency.format(-c.expected_late_refund_risk_gbp || 0), net(c.expected_net_gbp), c.size_band];
+  article.querySelectorAll("dd").forEach((dd, i) => dd.textContent = values[i]);
+  el(".breakdown small").textContent = [c.deal_id, c.category, ...c.schedule_ids].join(" · ");
+  for (const warning of c.warnings) append(el(".breakdown"), "p", warning);
   showMark(article, c);
-  el(".mark").onclick = () => {
-    selected = c;
-    $("#merchant").textContent = c.merchant_name;
-    $("textarea").value = c.mark?.note || "";
-    $("#feedback").textContent = "Choose an outcome to save it.";
-    dialog.showModal();
-  };
+  el(".mark").onclick = () => openSheet(c);
   return article;
 }
 
-function render() {
-  const current = deals.filter(c => !reps.value || c.rep_name === reps.value);
-  const marked = current.filter(c => c.mark);
-  const work = current.filter(c => !c.mark && ["CALL", "CALL_PRICE_CHECK", "FULFIL_CAP_REQUEST"].includes(c.action));
-  const groups = {all: current, work, marked};
-  $("#summary").textContent = current.length + " sold out  ·  " + work.length + " to action  ·  " + marked.length + " marked";
-  for (const button of document.querySelectorAll("nav button")) {
-    const key = button.dataset.filter;
-    button.setAttribute("aria-pressed", String(key === filter));
-    button.querySelector("span").textContent = groups[key].length;
-  }
-  cards.replaceChildren(...groups[filter].map(card));
-  if (!cards.childElementCount) append(cards, "p", filter === "marked" ? "No outcomes marked yet." : "No actions left for this view.");
+const articles = new Map(cards.map(c => [c, card(c)]));
+
+function updateSummary() {
+  const remaining = work.filter(c => !c.mark);
+  const callsOnly = remaining.every(c => c.action === "CALL" || c.action === "CALL_PRICE_CHECK");
+  const count = remaining.length;
+  const total = remaining.reduce((sum, c) => sum + c.expected_net_gbp, 0);
+  $("#summary span").textContent = count + (callsOnly ? " Call" : " Action") +
+    (count === 1 ? "" : "s") + " · " + net(total) + " est.";
 }
 
-async function save(outcome) {
-  if (busy) return;
+function render(rep) {
+  const current = cards.filter(c => !rep || c.rep_name === rep);
+  const skipped = current.filter(c => c.action.startsWith("SKIP_"));
+  work = current.filter(c => !c.action.startsWith("SKIP_"))
+    .sort((a, b) => b.expected_net_gbp - a.expected_net_gbp);
+  updateSummary();
+  $("#work").hidden = !work.length;
+  $("#work .list").replaceChildren(...work.map(c => articles.get(c)));
+  $("#skips").hidden = !skipped.length;
+  $("#skips").open = !work.length;
+  $("#skips summary span").textContent = "No Call Needed (" + skipped.length + ")";
+  $("#skips .list").replaceChildren(...skipped.map(c => articles.get(c)));
+}
+
+function showArrows() {
+  $(".prev").hidden = reps.scrollLeft < 1;
+  $(".next").hidden = reps.scrollLeft + reps.clientWidth >= reps.scrollWidth - 1;
+}
+
+const names = new Set(["Renee Walsh", "Marcus Bell", ...cards.map(c => c.rep_name).sort()]);
+for (const name of ["", ...names]) {
+  const chip = append(reps, "button", name || "All (" + cards.length + ")");
+  chip.setAttribute("aria-pressed", String(!name));
+  chip.onclick = () => {
+    for (const button of reps.children) button.setAttribute("aria-pressed", String(button === chip));
+    chip.scrollIntoView({block: "nearest", inline: "nearest"});
+    window.scrollTo(0, 0);
+    render(name);
+  };
+}
+reps.onscroll = showArrows;
+window.addEventListener("resize", showArrows);
+$(".prev").onclick = () => reps.scrollBy({left: -reps.clientWidth * 0.7});
+$(".next").onclick = () => reps.scrollBy({left: reps.clientWidth * 0.7});
+showArrows();
+$("footer").textContent = "Saved snapshot · " + day(as_of);
+render("");
+
+for (const [code, label] of Object.entries(outcomes)) {
+  const option = append($("#options"), "label", "");
+  const radio = append(option, "input", "");
+  radio.type = "radio";
+  radio.name = "outcome";
+  radio.value = code;
+  radio.required = true;
+  option.append(label);
+}
+
+function openSheet(c) {
+  selected = c;
+  form.reset();
+  form.elements.note.value = c.mark?.note || "";
+  if (c.mark) form.elements.outcome.value = c.mark.outcome;
+  submit.disabled = !form.elements.outcome.value;
+  $("#feedback").textContent = "";
+  $("#merchant").textContent = c.merchant_name;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+$("#options").onchange = () => submit.disabled = false;
+dialog.oncancel = event => { if (busy) event.preventDefault(); };
+dialog.onclick = event => { if (event.target === dialog && !busy) dialog.close(); };
+$(".close").onclick = () => dialog.close();
+
+const handle = $(".handle");
+handle.onpointerdown = event => {
+  if (busy || !event.isPrimary || event.button !== 0) return;
+  const start = event.clientY;
+  handle.setPointerCapture(event.pointerId);
+  handle.onpointermove = move => {
+    dialog.style.transform = "translateY(" + Math.max(0, move.clientY - start) + "px)";
+  };
+  handle.onpointerup = end => {
+    if (!busy && end.clientY - start > 80) dialog.close();
+  };
+  handle.onlostpointercapture = () => {
+    dialog.style.transform = "";
+    handle.onpointermove = handle.onpointerup = null;
+  };
+};
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (busy || !form.elements.outcome.value) return;
+  const data = {merchant_id: selected.merchant_id, note: form.elements.note.value,
+    outcome: form.elements.outcome.value};
   busy = true;
-  $("#feedback").textContent = "Saving…";
-  const buttons = dialog.querySelectorAll("button");
-  buttons.forEach(b => b.disabled = true);
+  for (const control of form.elements) control.disabled = true;
+  submit.textContent = "Saving…";
+  $("#feedback").textContent = "";
   try {
     const response = await fetch("/api/marks", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({merchant_id: selected.merchant_id, note: $("textarea").value, outcome})});
+      body: JSON.stringify(data)});
     if (!response.ok) throw new Error();
     const result = await response.json();
-    selected.mark = result.mark;
+    // Marks are merchant-wide, even when a rep is viewing just one deal.
+    for (const [deal, article] of articles) {
+      if (deal.merchant_id === data.merchant_id) {
+        deal.mark = result.mark;
+        showMark(article, deal);
+      }
+    }
+    updateSummary();
     dialog.close();
-    render();
-    $("#status").textContent = result.synced ? "Saved locally and in Sandbox" : "Saved on this device only";
+    $("#status").textContent = result.synced ? "Saved" : "Saved locally";
     clearTimeout(timer);
-    timer = setTimeout(() => $("#status").textContent = "", 4000);
+    timer = setTimeout(() => $("#status").textContent = "", 2200);
   } catch {
-    $("#feedback").textContent = "Could not confirm the save. Check the desk and try again.";
+    $("#feedback").textContent = "Could not confirm the save. Check the queue and try again.";
   } finally {
     busy = false;
-    buttons.forEach(b => b.disabled = false);
+    for (const control of form.elements) control.disabled = false;
+    submit.textContent = "Save Outcome";
   }
-}
-
-for (const [code, label] of Object.entries(labels)) {
-  const button = append($("#options"), "button", label);
-  button.type = "button";
-  button.onclick = () => save(code);
-}
-dialog.oncancel = event => { if (busy) event.preventDefault(); };
-$(".close").onclick = () => dialog.close();
-reps.onchange = () => { filter = "all"; render(); };
-for (const button of document.querySelectorAll("nav button")) {
-  button.onclick = () => { filter = button.dataset.filter; render(); };
-}
-
-async function load() {
-  const response = await fetch("/api/soldouts");
-  if (!response.ok) throw new Error();
-  const data = await response.json();
-  deals = data.cards;
-  threshold = currency.format(data.threshold);
-  $("#date").textContent = day(data.as_of);
-  $("#source").textContent = "Saved snapshot · " + (data.mode === "llm" ? "LLM + safety rules" : "Offline rules") +
-    " · Late risk is the estimated cost of refunds after day 30.";
-  reps.add(new Option("All " + deals.length + " Today", ""));
-  const names = new Set(["Renee Walsh", "Marcus Bell", ...deals.map(c => c.rep_name).sort()]);
-  for (const name of names) reps.add(new Option(name, name));
-  render();
-}
-load().catch(() => { $("#summary").textContent = "Could not load the saved deals. Refresh to retry."; });
+};

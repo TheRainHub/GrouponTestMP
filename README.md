@@ -25,7 +25,7 @@ python -m routing.plan routing/input/todays_soldouts.csv
 python -m app
 ```
 
-Open [the rep desk](http://127.0.0.1:8000). To keep even manual outcomes local, start with `python -m app --offline`. Select a rep and use **Mark Outcome**. Enter an optional note before tapping the outcome to save. Keep personal information out of notes.
+Open the [rep desk](http://127.0.0.1:8000). To keep even manual outcomes local, start with `python -m app --offline`. Select a rep and tap **Log Outcome** or **Override / Log** for a skipped deal. Choose an outcome, add an optional note and tap **Save Outcome**. Use **Edit** to correct a saved outcome. Keep personal information out of notes.
 
 ## Architecture and safeguards
 

@@ -1,19 +1,32 @@
 """Local-only HTTP interface. Only an explicit outcome submission can reach the Sandbox."""
 import json
+import secrets
 import threading
 import urllib.request
 from datetime import datetime, timezone
 from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from string import Template
 
 from src.detector import _read_env_file
 from .cards import ROOT, load_cards
 
-ASSETS = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css"),
-          "/desk.js": ("desk.js", "text/javascript")}
+ASSETS = {"/style.css": ("style.css", "text/css"), "/desk.js": ("desk.js", "text/javascript")}
 OUTCOMES = ("called_raised", "called_no_change", "skipped_auto", "hold_overloaded", "ops_fulfilment")
 HOSTS = {"127.0.0.1:8000", "localhost:8000"}
+
+
+def render_page(snapshot, nonce):
+    folder = Path(__file__).parent
+    template = Template((folder / "index.html").read_text(encoding="utf-8"))
+    # Merchant text and saved notes must never end the JSON script element.
+    data = json.dumps(snapshot).replace("<", "\\u003c")
+    return template.substitute(
+        nonce=nonce, snapshot=data,
+        style=(folder / "style.css").read_text(encoding="utf-8"),
+        script=(folder / "desk.js").read_text(encoding="utf-8"),
+    ).encode()
 
 
 class Sandbox:
@@ -86,20 +99,27 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Keep notes and request paths out of logs.
 
-    def send_body(self, status, body, mime="application/json"):
+    def send_body(self, status, body, mime="application/json", nonce=None):
         if mime == "application/json":
             body = json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        policy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        if nonce:
+            policy += f"; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; img-src 'self' data:"
+        self.send_header("Content-Security-Policy", policy)
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
         if self.headers.get("Host") not in HOSTS:
             return self.send_body(403, {})
+        if self.path == "/":
+            nonce = secrets.token_urlsafe(24)
+            page = render_page(self.server.desk.snapshot(), nonce)
+            return self.send_body(200, page, "text/html", nonce)
         if self.path == "/api/soldouts":
             return self.send_body(200, self.server.desk.snapshot())
         if self.path in ASSETS:

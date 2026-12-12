@@ -41,7 +41,7 @@ class AppTests(unittest.TestCase):
         return int(headers.split()[1]), json.loads(body) if b"application/json" in headers else body.decode()
 
     def test_assets_and_snapshot_only(self):
-        for path, snippet in [("/", "Mark Outcome"), ("/desk.js", "Renee Walsh"), ("/style.css", "@media")]:
+        for path, snippet in [("/", "Sold-Out Queue"), ("/desk.js", "Renee Walsh"), ("/style.css", "@media")]:
             status, text = self.request("GET", path)
             self.assertEqual(status, 200)
             self.assertIn(snippet, text)
@@ -59,6 +59,23 @@ class AppTests(unittest.TestCase):
         self.assertEqual({c["merchant_id"] for c in doc["cards"] if any(q.get("historical") for q in c["evidence"])},
                          {"M10048", "M10658", "M11287"})
         self.assertEqual(sum(c["truncated"] for c in doc["cards"]), 2)
+        self.client.mark.assert_not_called()
+
+    def test_self_contained_queue_escapes_saved_text(self):
+        note = '</script><img src="https://example.test/"> £5 & café'
+        self.desk.client = None
+        self.desk.submit(dict(merchant_id="M11287", outcome="called_raised", note=note))
+        status, page = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertNotIn("GROUPON_API_KEY", page)
+        self.assertNotIn(note, page)
+        self.assertNotIn('rel="stylesheet"', page)
+        self.assertNotIn("<script src=", page)
+        self.assertIn("Save Outcome", page)
+        for filename in ("desk.js", "style.css"):
+            self.assertIn((ROOT / "app" / filename).read_text(encoding="utf-8"), page)
+        data = page.split('id="snapshot">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(data), self.request("GET", "/api/soldouts")[1])
         self.client.mark.assert_not_called()
 
     def test_missing_corrupt_or_partial_llm_file_falls_back(self):
