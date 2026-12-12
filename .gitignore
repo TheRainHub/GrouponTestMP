@@ -5,8 +5,7 @@
 
 # Raw data packs & scratch analysis artifacts (keep small offline fixtures in tests/fixtures/)
 
-analize/data/
-analize/routing_inspect/
+analize/
 *.log
 
 # Node / Web
