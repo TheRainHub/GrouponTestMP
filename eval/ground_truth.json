@@ -1,6 +1,17 @@
 {
   "as_of": "2026-11-10",
   "basis": "EDA top ten and routing deep dive, adjudicated against cleaned bundle records using detector lookbacks. Each positive maps to an evidence ID. Other signals are negative for this snapshot.",
+  "field_reviews": {
+    "M10444": {
+      "merchant_name": "The Aster Nail Studio",
+      "reviewer": "Renee Walsh",
+      "should_call": true,
+      "merchant_opt_out": false,
+      "record_id": "N-008570",
+      "quote": "Sophie will have a think over the weekend",
+      "note": "Warm follow-up. Call Sophie to ask what she decided about the top-up."
+    }
+  },
   "merchants": {
     "M10001": {
       "merchant_opt_out": true,
