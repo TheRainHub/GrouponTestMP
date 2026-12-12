@@ -149,6 +149,7 @@ LATE_REFUND_COVERAGE = ((30, 0.0), (45, 0.345), (60, 0.510), (75, 0.633), (90, 0
 
 # ----------------------------------------------------------------------------- design defaults
 HOLDOUT_SHARE = 0.20
+MIN_MATURITY_DAYS = 30                  # gp_30d needs a full 30 days after sold_out_date
 DEFAULT_MATURITY_DAYS = 60
 DATA_LAG_DAYS = 7                       # CRM + refund sync before the readout query
 DECISION_BUFFER_DAYS = 28               # readout -> decision -> Wednesday change review
@@ -304,9 +305,30 @@ class Plan:
     max_feasible_weeks: int
 
 
+def validate_maturity_days(maturity_days: int) -> None:
+    if maturity_days < MIN_MATURITY_DAYS:
+        raise ValueError(
+            f"maturity_days must be >= {MIN_MATURITY_DAYS} (gp_30d is incomplete under {MIN_MATURITY_DAYS} days), "
+            f"got {maturity_days}"
+        )
+
+
+def validate_launch(launch: date, *, allow_freeze: bool = False) -> None:
+    fr = freeze_containing(launch)
+    if fr and not allow_freeze:
+        raise ValueError(
+            f"launch {launch} falls inside the Peak Change Freeze ({fr[0]}..{fr[1]}); "
+            "pick a date outside the freeze or pass --allow-freeze"
+        )
+
+
 def build_plan(today: date, *, launch: date | None = None, maturity_days: int = DEFAULT_MATURITY_DAYS,
-               holdout_share: float = HOLDOUT_SHARE, target_mde: float = TARGET_MDE, max_weeks: int = 52) -> Plan:
+               holdout_share: float = HOLDOUT_SHARE, target_mde: float = TARGET_MDE, max_weeks: int = 52,
+               allow_freeze: bool = False) -> Plan:
+    validate_maturity_days(maturity_days)
     review, auto_launch = earliest_launch(today)
+    if launch is not None:
+        validate_launch(launch, allow_freeze=allow_freeze)
     launch = launch or auto_launch
     freeze = next_freeze_start(launch)
     rows = []
@@ -525,6 +547,7 @@ def check_cluster_integrity(assignments: dict[str, Assignment], tasks: list[Task
 
 def prepare(assignments: dict[str, Assignment], tasks: list[Task], *, as_of: date,
             maturity_days: int = DEFAULT_MATURITY_DAYS) -> Prepared:
+    validate_maturity_days(maturity_days)
     check_cluster_integrity(assignments, tasks)
     seen_ids: set[str] = set()
     excluded: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -705,6 +728,9 @@ class Config:
     min_effect: float = MIN_EFFECT
     holdout_share: float = HOLDOUT_SHARE   # the pre-registered share the SRM test checks against
 
+    def __post_init__(self) -> None:
+        validate_maturity_days(self.maturity_days)
+
 
 def readout(assignments: dict[str, Assignment], tasks: list[Task], cfg: Config) -> dict:
     prep = prepare(assignments, tasks, as_of=cfg.as_of, maturity_days=cfg.maturity_days)
@@ -734,7 +760,9 @@ def readout(assignments: dict[str, Assignment], tasks: list[Task], cfg: Config) 
         comp["restock rate"] = stratified_itt(rows_of(lambda t: float(bool(t.restocked))))
 
     cov = coverage_at(cfg.maturity_days)
-    tail = stratified_itt(rows_of(lambda t: net_gp(t, cfg.cost_per_min, cfg.gp_cap, 1 / cov if cov > 0 else 1.0)))
+    # At coverage 0 (maturity 30) no late refund has been observed, so there is nothing to gross up:
+    # report n/a rather than repeat the unadjusted lift under a "grossed up" label.
+    tail = stratified_itt(rows_of(lambda t: net_gp(t, cfg.cost_per_min, cfg.gp_cap, 1 / cov))) if cov > 0 else None
     d_gross, d_min, d_late = comp["gross GP £"].point, comp["rep minutes"].point, comp[f"late refunds d31-{cfg.maturity_days} £"].point
     breakeven = (d_gross - d_late) / d_min if d_min > 1e-9 else None
     bands = {}
@@ -847,6 +875,7 @@ def simulate(*, scenario: str = "eda", weeks: int, launch: date, seed: int = 202
     """
     if scenario not in SCENARIOS and effect_per_call is None:
         raise ValueError(f"unknown scenario {scenario!r}; pick one of {sorted(SCENARIOS)}")
+    validate_maturity_days(maturity_days)
     effect = effect_per_call or SCENARIOS[scenario]
     rng = random.Random(seed)
     late_rate = LATE_REFUND_RATE_31_180 * coverage_at(maturity_days)
@@ -1054,8 +1083,11 @@ def format_readout(r: dict, title: str = "Readout") -> str:
               f"{gbp(r['achieved_mde'])}/task. Annualised at {r['tasks_per_year']:,.0f} eligible tasks/yr: "
               f"{gbp(est.point * r['tasks_per_year'], 0)} [{gbp(est.ci_low * r['tasks_per_year'], 0)}, "
               f"{gbp(est.ci_high * r['tasks_per_year'], 0)}].", "", "**Sensitivities**", "",
-          f"- Late-refund tail grossed up to day 180 (only {r['tail_coverage']:.0%} landed by day {cfg.maturity_days}): "
-          f"Δ {gbp(r['tail_adjusted'].point)} {_ci(r['tail_adjusted'].ci_low, r['tail_adjusted'].ci_high)}.",
+          (f"- Late-refund tail grossed up to day 180 (only {r['tail_coverage']:.0%} landed by day {cfg.maturity_days}): "
+           f"Δ {gbp(r['tail_adjusted'].point)} {_ci(r['tail_adjusted'].ci_low, r['tail_adjusted'].ci_high)}."
+           if r["tail_adjusted"] is not None else
+           f"- Late-refund tail: n/a. None of it has landed by day {cfg.maturity_days}, so the lift above "
+           "excludes all late refunds; use --maturity-days 60 or more for this sensitivity."),
           _breakeven_line(r['breakeven_cost_per_min'])]
     if r["memo"]:
         m = r["memo"]
@@ -1100,7 +1132,8 @@ def readout_json(r: dict) -> dict:
         "primary_itt_net_gp_per_task": {**e(est), "bootstrap_ci95": list(r["bootstrap_ci"]) if r["bootstrap_ci"] else None,
                                         "naive_diff": est.naive_diff, "strata_dropped": est.strata_dropped},
         "components": {k: e(v) for k, v in r["components"].items()},
-        "tail_adjusted": e(r["tail_adjusted"]), "breakeven_cost_per_min": r["breakeven_cost_per_min"],
+        "tail_adjusted": e(r["tail_adjusted"]) if r["tail_adjusted"] is not None else None,
+        "breakeven_cost_per_min": r["breakeven_cost_per_min"],
         "bands": {k: e(v) for k, v in r["bands"].items()},
         "srm": {"chi2": r["srm"][0], "p": r["srm"][1]}, "contamination": r["contamination"],
         "per_merchant": r["per_merchant"], "memo": r["memo"], "achieved_mde": r["achieved_mde"],
@@ -1131,6 +1164,8 @@ def _parser() -> argparse.ArgumentParser:
     d = p.add_argument_group("design")
     d.add_argument("--today", type=date.fromisoformat, default=None, help="planning date (default: today)")
     d.add_argument("--launch", type=date.fromisoformat, default=None, help="override the launch Monday")
+    d.add_argument("--allow-freeze", action="store_true",
+                   help="allow --launch inside the Peak Change Freeze (16 Nov - 7 Jan)")
     d.add_argument("--holdout-share", type=float, default=HOLDOUT_SHARE)
     d.add_argument("--target-mde", type=float, default=TARGET_MDE, help="£ per eligible task (default %(default)s)")
     d.add_argument("--salt", default=DEFAULT_SALT)
@@ -1154,14 +1189,22 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     _utf8_stdout()
-    args = _parser().parse_args(argv)
+    p = _parser()
+    args = p.parse_args(argv)
     today = args.today or date.today()
     if sum(bool(x) for x in (args.simulate_demo, args.plan, args.assign, args.assignments or args.outcomes)) != 1:
-        _parser().error("pick exactly one of --simulate-demo, --plan, --assign, or --assignments + --outcomes")
+        p.error("pick exactly one of --simulate-demo, --plan, --assign, or --assignments + --outcomes")
+    try:
+        validate_maturity_days(args.maturity_days)
+        if args.launch is not None:
+            validate_launch(args.launch, allow_freeze=args.allow_freeze)
+    except ValueError as e:
+        p.error(str(e))
 
     if args.plan or args.simulate_demo:
         plan = build_plan(today, launch=args.launch, maturity_days=args.maturity_days,
-                          holdout_share=args.holdout_share, target_mde=args.target_mde)
+                          holdout_share=args.holdout_share, target_mde=args.target_mde,
+                          allow_freeze=args.allow_freeze)
         print(format_plan(plan, args.rep_cost_per_min))
         if args.plan:
             return 0

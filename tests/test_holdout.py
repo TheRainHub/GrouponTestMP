@@ -130,6 +130,31 @@ class PlanTests(unittest.TestCase):
         p90 = h.build_plan(date(2026, 12, 12), maturity_days=90)
         self.assertLess(p90.max_feasible_weeks, self.plan.max_feasible_weeks)
 
+    def test_launch_inside_freeze_rejected_unless_allowed(self):
+        for bad in (date(2026, 11, 16), date(2026, 12, 14), date(2027, 1, 7)):
+            with self.subTest(launch=bad):
+                with self.assertRaisesRegex(ValueError, "Peak Change Freeze"):
+                    h.build_plan(date(2026, 12, 12), launch=bad)
+        allowed = h.build_plan(date(2026, 12, 12), launch=date(2026, 12, 14), allow_freeze=True)
+        self.assertEqual(allowed.launch, date(2026, 12, 14))
+        self.assertEqual(allowed.next_freeze, date(2027, 11, 16))
+        outside = h.build_plan(date(2026, 12, 12), launch=date(2027, 1, 8))
+        self.assertEqual(outside.launch, date(2027, 1, 8))
+
+    def test_maturity_days_under_30_rejected(self):
+        for bad in (-5, 0, 14, 29):
+            with self.subTest(maturity_days=bad):
+                with self.assertRaisesRegex(ValueError, "maturity_days must be >= 30"):
+                    h.build_plan(date(2026, 12, 12), maturity_days=bad)
+                with self.assertRaisesRegex(ValueError, "maturity_days must be >= 30"):
+                    h.Config(as_of=date(2027, 6, 1), maturity_days=bad)
+                with self.assertRaisesRegex(ValueError, "maturity_days must be >= 30"):
+                    h.prepare({}, [], as_of=date(2027, 6, 1), maturity_days=bad)
+                with self.assertRaisesRegex(ValueError, "maturity_days must be >= 30"):
+                    h.simulate(scenario="eda", weeks=4, launch=LAUNCH, maturity_days=bad)
+        p30 = h.build_plan(date(2026, 12, 12), maturity_days=30)
+        self.assertEqual(p30.maturity_days, 30)
+
 
 # ============================================================================= cluster integrity
 class AssignmentTests(unittest.TestCase):
@@ -399,6 +424,88 @@ class CLITests(unittest.TestCase):
                 h.main([])
             with self.assertRaises(SystemExit):
                 h.main(["--plan", "--simulate-demo"])
+
+    def test_cli_guards_freeze_and_maturity_days(self):
+        err = io.StringIO()
+        with no_network(), contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as cm:
+                h.main(["--plan", "--today", "2026-12-12", "--launch", "2026-12-14"])
+        self.assertEqual(cm.exception.code, 2)
+        self.assertIn("Peak Change Freeze", err.getvalue())
+
+        code, text = run_cli(["--plan", "--today", "2026-12-12", "--launch", "2026-12-14", "--allow-freeze"])
+        self.assertEqual(code, 0)
+        self.assertIn("2026-12-14", text)
+
+        err2 = io.StringIO()
+        with no_network(), contextlib.redirect_stderr(err2):
+            with self.assertRaises(SystemExit) as cm2:
+                h.main(["--plan", "--today", "2026-12-12", "--maturity-days", "29"])
+        self.assertEqual(cm2.exception.code, 2)
+        self.assertIn("maturity_days", err2.getvalue())
+
+        code3, _ = run_cli(["--plan", "--today", "2026-12-12", "--maturity-days", "30"])
+        self.assertEqual(code3, 0)
+
+
+# ============================================================================= audit follow-ups
+class AuditTests(unittest.TestCase):
+    """Edge cases from the review of the design rules (freeze, maturity, ITT, no network)."""
+
+    def test_module_never_imports_a_network_stack(self):
+        import subprocess
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import scripts.holdout_readout; "
+                "print(','.join(m for m in ('socket', 'ssl', 'urllib.request', 'http.client', 'requests') "
+                "if m in sys.modules))")
+        out = subprocess.run([sys.executable, "-I", "-c", code, str(REPO_ROOT)], capture_output=True,
+                             text=True, check=True, timeout=60)
+        self.assertEqual(out.stdout.strip(), "")
+
+    def test_freeze_edges(self):
+        self.assertIsNone(h.freeze_containing(date(2026, 11, 15)))
+        self.assertIsNotNone(h.freeze_containing(date(2026, 11, 16)))
+        self.assertIsNotNone(h.freeze_containing(date(2027, 1, 7)))
+        self.assertIsNone(h.freeze_containing(date(2027, 1, 8)))
+        # Planning from inside any part of the freeze always lands on the same post-freeze launch.
+        for today in (date(2026, 11, 16), date(2026, 12, 25), date(2027, 1, 7)):
+            self.assertEqual(h.earliest_launch(today), (date(2027, 1, 13), date(2027, 1, 18)))
+
+    def test_maturity_boundary_is_inclusive(self):
+        a = h.assignments_from_rows([dict(merchant_id="M1", arm="treatment", size_band="A", category="Food & Drink",
+                                          assigned_at="2027-01-18")])
+        sold = LAUNCH + timedelta(days=3)
+        ts = [task("ready", "M1", sold), task("not_yet", "M1", sold + timedelta(days=1))]
+        p = h.prepare(a, ts, as_of=sold + timedelta(days=60), maturity_days=60)
+        self.assertEqual([t.task_id for _, _, t in p.rows], ["ready"])
+        self.assertEqual(p.immature, {"treatment": 1})
+
+    def _sim_readout(self, maturity_days: int) -> tuple[h.Simulation, dict]:
+        sim = h.simulate(scenario="eda", weeks=10, launch=LAUNCH, seed=31, maturity_days=maturity_days)
+        r = h.readout({a.merchant_id: a for a in sim.assignments}, sim.tasks,
+                      h.Config(as_of=sim.as_of, maturity_days=maturity_days, n_boot=0))
+        return sim, r
+
+    def test_tail_gross_up_uses_the_refund_curve(self):
+        sim, r = self._sim_readout(60)
+        prep = r["prepared"]
+        cov = h.coverage_at(60)
+        rows = [(s, a, t.merchant_id, h.net_gp(t, h.REP_COST_PER_MIN, None, 1 / cov)) for s, a, t in prep.rows]
+        self.assertAlmostEqual(r["tail_adjusted"].point, h.stratified_itt(rows).point)
+        self.assertAlmostEqual(r["tail_coverage"], 0.51)
+
+    def test_tail_is_not_applicable_when_no_late_refunds_have_landed(self):
+        _, r = self._sim_readout(30)
+        self.assertEqual(r["tail_coverage"], 0.0)
+        self.assertIsNone(r["tail_adjusted"])
+        self.assertIn("Late-refund tail: n/a", h.format_readout(r))
+        self.assertIsNone(h.readout_json(r)["tail_adjusted"])
+
+    def test_ci_is_symmetric_95_percent_normal_interval(self):
+        _, r = self._sim_readout(60)
+        e = r["estimate"]
+        self.assertAlmostEqual(h.Z95, 1.959964, places=5)
+        self.assertAlmostEqual(e.ci_high - e.point, e.point - e.ci_low)
+        self.assertAlmostEqual((e.ci_high - e.ci_low) / 2, h.Z95 * e.se)
 
 
 if __name__ == "__main__":
